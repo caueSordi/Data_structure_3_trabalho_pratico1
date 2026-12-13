@@ -5,7 +5,18 @@
 #include "arquivos.h"
 #include "busca.h"
 
-void Inicializa_registro(Registro *reg)
+void Inicializa_registroConexao(RegistroConexao *reg)
+{
+    reg->removido = REGISTRO_NAO_REMOVIDO;
+    reg->encadeamento_pilha = -1;
+    reg->IDPoPs = VALOR_NULO_INT;
+    reg->velocidade = VALOR_NULO_INT;
+    reg->unidade_medida = VALOR_NULO_CHAR;
+
+
+}
+
+void Inicializa_registroPoPs(RegistroPoPs *reg)
 {
     reg->removido = REGISTRO_NAO_REMOVIDO;
     reg->encadeamento = LISTA_VAZIA;     // alterado: era encadeamento_pilha = -1 @
@@ -19,7 +30,19 @@ void Inicializa_registro(Registro *reg)
     // apagado: velocidade e unidade_medida @
 }
 
-int Ler_registro(FILE *arquivo, Registro *reg)
+int Ler_registroConexao(FILE *arquivo, RegistroConexao *reg) 
+{
+    if (fread(&reg->removido,          sizeof(char), 1, arquivo) != 1) return 0;
+    if (fread(&reg->encadeamento_pilha, sizeof(int),  1, arquivo) != 1) return 0;
+    if (fread(&reg->IDPoPs,            sizeof(int),  1, arquivo) != 1) return 0;
+    if (fread(&reg->IDPoPs_Conectado,   sizeof(int),  1, arquivo) != 1) return 0;
+    if (fread(&reg->velocidade,        sizeof(int),  1, arquivo) != 1) return 0;
+    if (fread(&reg->unidade_medida,     sizeof(char), 1, arquivo) != 1) return 0;
+    return 1;
+}
+
+
+int Ler_registroPoPs(FILE *arquivo, RegistroPoPs *reg)
 {
     long inicio = ftell(arquivo); // novo: guarda onde o registro comeca @
     Inicializa_registro(reg);     // novo: limpa o registro antes de ler @

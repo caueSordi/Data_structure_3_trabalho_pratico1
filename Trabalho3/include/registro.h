@@ -26,16 +26,34 @@
 
 
 //definindo a struct cabecalho
+
+typedef struct {
+    char status;
+    int topoPilha;
+    int proxRNN;
+    int nroRegRem;
+    int nroPares;
+} CabecalhoConexao;
+
 // 25 bytes: status(1), topoLista(8), proxByteOffset(8), nroRegRem(4), nroPoPs(4) 
 typedef struct  {
     char status; 
     long long topoLista; // byte offset do primeiro removido, -1 se nao ha 
     long long proxByteOffset;
-
     int nroRegRem;
     int nroPoPs;
-} Cabecalho;
+} CabecalhoPoPs;
 
+typedef struct 
+{
+    char removido;
+    char unidade_medida;
+    int velocidade;
+    int encadeamento_pilha;
+    int IDPoPs;
+    int IDPoPs_Conectado;
+
+} RegistroConexao; 
 
 
 typedef struct registro {
@@ -46,15 +64,17 @@ typedef struct registro {
     char siglaPais[TAM_SIGLA + 1]; // 2 chars + '\0' em memoria, nulo = "$$" 
     char nomePoPs[TAM_MAX_STRING]; // vazio = nulo 
     char nomePais[TAM_MAX_STRING]; // vazio = nulo
-} Registro; 
+} RegistroPoPs; 
 
-void Inicializa_registro(Registro *reg);
+
+void Inicializa_registroConexao(RegistroConexao *reg);
+
+void Inicializa_registroPoPs(RegistroPoPs *reg);
 //coloca o registro em um estado vazio conhecido antes de inserir dados
 
 
-
-
-int Ler_registro(FILE *arquivo, Registro *reg); 
+int Ler_registroPoPs(FILE *arquivo, RegistroPoPs *reg); 
+int Ler_registroConexao(FILE *arquivo, RegistroConexao *reg); 
 // le registro ativo ou removido e deixa o ponteiro no proximo registro
 
 int Ler_registro_offset(FILE *arquivo, long long offset, Registro *reg);
