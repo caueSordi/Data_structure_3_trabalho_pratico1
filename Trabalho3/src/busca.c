@@ -1,10 +1,64 @@
 #include <stdlib.h>
 #include <string.h>
-
-#include "registro.h"
 #include "busca.h"
 #include "arquivos.h"
+#include "registropops.h"
+#include "registroconexao.h"
 
+
+
+/* FUNCAO PARA O REGISTRO CONEXAO*/
+/* Compara um campo do registro contra o valor textual do critério.
+ * Campos inteiros são comparados numericamente (atoi); unidadeMedida
+ * é comparado como caractere. Adicione outros "if" aqui se o TP tiver
+ * mais campos buscáveis. */
+static int conexao_campoBate(const RegistroConexao *reg, const Criterio *c) {
+    if (strcmp(c->nomeCampo, "idPoPs") == 0) {
+        return reg->IDPoPs == atoi(c->valor);
+        
+    }
+    if (strcmp(c->nomeCampo, "idPoPsConectado") == 0) {
+        return reg->IDPoPs_Conectado == atoi(c->valor);
+    }
+    if (strcmp(c->nomeCampo, "velocidade") == 0) {
+        return reg->velocidade == atoi(c->valor);
+    }
+    if (strcmp(c->nomeCampo, "unidadeMedida") == 0) {
+        return reg->unidade_medida == c->valor[0];
+    }
+    /* nome de campo desconhecido: não bate com nada */
+    return 0;
+}
+
+int conexao_Registro_satisfaz(const RegistroConexao *reg, const Criterio *criterios, int nCriterios) {
+    if (reg->removido == REGISTRO_REMOVIDO) return 0;
+
+    for (int i = 0; i < nCriterios; i++) {
+        if (!conexao_campoBate(reg, &criterios[i])) return 0;
+    }
+    return 1; /* bateu em TODOS os critérios */
+}
+
+int conexao_Buscar_sequencial(FILE *arquivo, const Criterio *criterios, int nCriterios,
+                      int rrnEncontrados[], int maxResultados) {
+    RegistroConexao reg;
+    int rrn = 0;
+    int total = 0;
+
+    while (Ler_registroConexao(arquivo, &reg)) {
+        if (conexao_Registro_satisfaz(&reg, criterios, nCriterios)) {
+            if (total < maxResultados) {
+                rrnEncontrados[total] = rrn;
+            }
+            total++;
+        }
+        rrn++;
+    }
+    return total;
+}
+
+
+/* FUNCAO PARA O REGISTRO POPS*/
 // novo: compara string do registro com o valor do criterio, "NULO" ou numero vazio casa com campo vazio
 static int stringBate(const char *campo, const char *valor)
 {
@@ -19,7 +73,7 @@ static int stringBate(const char *campo, const char *valor)
  * Campos inteiros são comparados numericamente (atoi); campos string
  * são comparados com strcmp. Adicione outros "if" aqui se o TP tiver
  * mais campos buscáveis. */
-static int campoBate(const Registro *reg, const Criterio *c)
+static int campoBate(const RegistroPoPs *reg, const Criterio *c)
 {
     if (strcmp(c->nomeCampo, "idPoPs") == 0){
     if(c->valor[0] == '\0' || strcmp(c->valor, "NULO") == 0){
@@ -50,7 +104,7 @@ static int campoBate(const Registro *reg, const Criterio *c)
     return 0;
 }
 
-int Registro_satisfaz(const Registro *reg, const Criterio *criterios, int nCriterios)
+int Registro_satisfaz(const RegistroPoPs *reg, const Criterio *criterios, int nCriterios)
 {
     if (reg->removido == REGISTRO_REMOVIDO)
         return 0;
@@ -66,7 +120,7 @@ int Registro_satisfaz(const Registro *reg, const Criterio *criterios, int nCrite
 int Buscar_sequencial(FILE *arquivo, const Criterio *criterios, int nCriterios,
                       long long offsetsEncontrados[], int maxResultados)
 { // alterado: era int rrnEncontrados[] @
-    Registro reg;
+    RegistroPoPs reg;
     int total = 0;
 
     arquivo_PosCabecalho(arquivo); // novo: comeca sempre no primeiro registro

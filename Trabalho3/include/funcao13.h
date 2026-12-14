@@ -4,7 +4,7 @@
 #include "busca.h"
 
 void insere_chaveIdx(RegistroIndice **Idx, int *qtdIdx, int id, long long offset);
-int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, Registro *regNovo, RegistroIndice **Idxs, int *qtdIdx);
+int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, RegistroPoPs *regNovo, RegistroIndice **Idxs, int *qtdIdx);
 void funcao_INSERT(char *nomeBin, char *nomeIdx, int n);
 
 #endif

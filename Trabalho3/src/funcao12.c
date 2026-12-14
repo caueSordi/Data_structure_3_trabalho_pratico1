@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registropops.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
@@ -170,7 +170,7 @@ void funcao_DELETE(char *nomeBin, char *nomeIndice, int n)
         while (posicao < cab.proxByteOffset)
         {
             long long posReg = posicao;
-            Registro reg;
+            RegistroPoPs reg;
             arquivo_Posiciona(arqBIN, posReg);
             if (!Ler_registro(arqBIN, &reg))
                 break;
@@ -206,6 +206,7 @@ void funcao_DELETE(char *nomeBin, char *nomeIndice, int n)
         arquivo_EscreveLongLong(arqIdx, Idxs[i].byteOffset);
     }
 
+    
     fclose(arqIdx);
     free(Idxs);
 

@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registropops.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
@@ -38,7 +38,7 @@ void insere_chaveIdx(RegistroIndice **Idx, int *qtdIdx, int id, long long offset
 //  - topo comporta o novo: reaproveita o espaco do topo e o tira da lista
 // Em ambos os casos atualiza o cabecalho e o indice.
 // Retorna 1 em sucesso e 0 em falha de leitura.
-int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, Registro *regNovo, RegistroIndice **Idxs, int *qtdIdx)
+int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, RegistroPoPs *regNovo, RegistroIndice **Idxs, int *qtdIdx)
 {
     RegistroPoPs regTopo;
     int tamNovo = calcula_tamanho_registro(regNovo);
@@ -216,6 +216,7 @@ void funcao_INSERT(char *nomeBin, char *nomeIdx, int n)
         arquivo_EscreveLongLong(arqIdx, Idxs[i].byteOffset);
     }
 
+    
     fclose(arqIdx);
     free(Idxs);
 

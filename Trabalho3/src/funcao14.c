@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registropops.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
@@ -136,7 +136,7 @@ void funcao_UPDATE(char *nomeBin, char *nomeIdx, int n)
         while (posicao < limBusca)
         {
             long long posReg = posicao;
-            Registro regAntigo;
+            RegistroPoPs regAntigo;
             arquivo_Posiciona(arqBIN, posReg);
             if (!Ler_registro(arqBIN, &regAntigo))
                 break;
@@ -150,7 +150,7 @@ void funcao_UPDATE(char *nomeBin, char *nomeIdx, int n)
                 continue;
 
             // copia o registro e aplica as alteracoes na copia
-            Registro regNovo = regAntigo;
+            RegistroPoPs regNovo = regAntigo;
             atualiza_registro(Updates, nUpdates, &regNovo);
 
             int tamAntigo = regAntigo.tamanhoRegistro;
@@ -214,6 +214,7 @@ void funcao_UPDATE(char *nomeBin, char *nomeIdx, int n)
         arquivo_EscreveLongLong(arqIdx, Idxs[i].byteOffset);
     }
 
+    
     fclose(arqIdx);
     free(Idxs);
 

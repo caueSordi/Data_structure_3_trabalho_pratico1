@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registropops.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
@@ -85,6 +85,7 @@ void funcao_CREATE_INDEX(char *nomeBin, char *nomeIndice)
     fwrite(&status, sizeof(char), 1, arqIND);
 
     fclose(arqIND);
+    fclose(arqBIN);
     if (indices)
         free(indices);
 

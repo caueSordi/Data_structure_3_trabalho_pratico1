@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registropops.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
@@ -92,7 +92,7 @@ void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas)
             long long offset = busca_binaria_indice(indices, qtdIndices, idBuscado);
             if (offset != -1)
             {
-                Registro reg;
+                RegistroPoPs reg;
                 if (Ler_registro_offset(arqBIN, offset, &reg))
                 {
                     // testa se atende a TODOS os outros criterios
@@ -108,7 +108,7 @@ void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas)
         {
             // fallback para a busca sequencial varrendo o arquivo inteiro
             arquivo_PosCabecalho(arqBIN);
-            Registro reg;
+            RegistroPoPs reg;
             while (Ler_registro(arqBIN, &reg))
             {
                 if (Registro_satisfaz(&reg, criterios, m))
@@ -126,9 +126,10 @@ void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas)
         printf("\n");
         free(criterios);
     }
-
+    fclose(arqBIN);
+    fclose(arqIND);
     if (indices)
         free(indices);
-    fclose(arqBIN);
+    
     return;
 }

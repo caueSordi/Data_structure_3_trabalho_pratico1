@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registropops.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
@@ -20,7 +20,7 @@ void funcao_CREATE(char *nomeCSV, char *nomeBin)
     CabecalhoPoPs cabecalho;
 
     // manipulação do arquivo CSV e BIN
-    arquivo_Abertura(&arqCSV, nomeCSV, "rb");
+    arquivo_Abertura(&arqCSV, nomeCSV, "r");
 
     // verificação de integridade
 

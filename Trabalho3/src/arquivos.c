@@ -1,9 +1,6 @@
 #include <string.h>
 #include <stdlib.h>
-#include "registro.h"
 #include "arquivos.h"
-
-
 
 
 // o layout do arquivo exige estes tamanhos @
@@ -129,7 +126,7 @@ static void copia_string(char *destino, const char *origem, int tamMax)
     destino[tamMax - 1] = '\0';
 }
 
-int csv_LeLinha(FILE *arqCSV, Registro *reg)
+int csv_LeLinha(FILE *arqCSV, RegistroPoPs *reg)
 {
     char linha[TAM_LINHA_CSV];
     
@@ -175,5 +172,51 @@ int csv_LeLinha(FILE *arqCSV, Registro *reg)
         reg->siglaPais[1] = (campos[4][1] != '\0') ? campos[4][1] : VALOR_NULO_CHAR;
     }
 
+    return 1;
+}
+
+//leitura do arquivo csv blindada contra espaços vazios (trim)
+int csv_LeLinhaConexao(FILE *arqCSV, int *idPoPs, int *idPoPsConectado, int *velocidade, char *unidadeMedida){
+    char linha[500];
+    if(fgets(linha, sizeof(linha), arqCSV) == NULL){
+        return 0; // EOF
+    }
+
+    // Remove a quebra de linha do final
+    linha[strcspn(linha, "\r\n")] = '\0';
+
+    char buffer[50];
+    int pos = 0, col = 0;
+    char *ptr = linha;
+
+    *idPoPs = -1;
+    *idPoPsConectado = -1;
+    *velocidade = -1;
+    *unidadeMedida = '$';
+
+    while (*ptr != '\0' && col < 4) {
+        pos = 0;
+        // Ignora espaços em branco antes do valor
+        while (*ptr == ' ' || *ptr == '\t') ptr++;
+        
+        // Lê os caracteres até achar a vírgula
+        while (*ptr != ',' && *ptr != '\0') {
+            buffer[pos++] = *ptr++;
+        }
+        
+        // Ignora espaços em branco no final do valor (trim)
+        while (pos > 0 && (buffer[pos-1] == ' ' || buffer[pos-1] == '\t')) pos--;
+        buffer[pos] = '\0';
+
+        if (pos > 0) {
+            if (col == 0) *idPoPs = atoi(buffer);
+            else if (col == 1) *idPoPsConectado = atoi(buffer);
+            else if (col == 2) *velocidade = atoi(buffer);
+            else if (col == 3) *unidadeMedida = buffer[0];
+        }
+
+        if (*ptr == ',') ptr++; 
+        col++;
+    }
     return 1;
 }

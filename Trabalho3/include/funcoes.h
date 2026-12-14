@@ -1,6 +1,9 @@
 #ifndef FUNCOES_H
 #define FUNCOES_H
 
+#include "registroconexao.h"
+#include "registropops.h"
+
 #include "funcao1.h"
 #include "funcao2.h"
 #include "funcao3.h"
@@ -15,6 +18,7 @@
 #include "funcao12.h"
 #include "funcao13.h"
 #include "funcao14.h"
+
 /*#include "funcao15.h"
 #include "funcao16.h"
 #include "funcao17.h"

@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registroconexao.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
@@ -52,7 +52,7 @@ int funcao_CREATE(char *nomeCSV, char *nomeBin)
     char linhaCabecalho[100];
     fgets(linhaCabecalho, sizeof(linhaCabecalho), arqCSV);
 
-    while (csv_LeLinha(arqCSV, &idPoPs, &idPoPsConectado, &velocidade, &unidade))
+    while (csv_LeLinhaConexao(arqCSV, &idPoPs, &idPoPsConectado, &velocidade, &unidade))
     {
 
         // escrita no binario
@@ -78,6 +78,6 @@ int funcao_CREATE(char *nomeCSV, char *nomeBin)
     arquivo_EscreveInt(arqBIN, nroPares);
 
     arquivo_Close(&arqBIN);
-
+    arquivo_Close(&arqCSV);
     BinarioNaTela(nomeBin);
 }

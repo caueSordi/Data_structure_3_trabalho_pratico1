@@ -1,5 +1,5 @@
-#ifndef REGISTRO_H
-#define REGISTRO_H
+#ifndef REGISTROPOPS_H
+#define REGISTROPOS_H
 #include <stdio.h>
 
 
@@ -25,16 +25,7 @@
 #define TAM_NOME_CAMPO 20
 
 
-//definindo a struct cabecalho
-
-typedef struct {
-    char status;
-    int topoPilha;
-    int proxRNN;
-    int nroRegRem;
-    int nroPares;
-} CabecalhoConexao;
-
+//definindo a struct cabecalh
 // 25 bytes: status(1), topoLista(8), proxByteOffset(8), nroRegRem(4), nroPoPs(4) 
 typedef struct  {
     char status; 
@@ -43,17 +34,6 @@ typedef struct  {
     int nroRegRem;
     int nroPoPs;
 } CabecalhoPoPs;
-
-typedef struct 
-{
-    char removido;
-    char unidade_medida;
-    int velocidade;
-    int encadeamento_pilha;
-    int IDPoPs;
-    int IDPoPs_Conectado;
-
-} RegistroConexao; 
 
 
 typedef struct registro {
@@ -67,37 +47,36 @@ typedef struct registro {
 } RegistroPoPs; 
 
 
-void Inicializa_registroConexao(RegistroConexao *reg);
 
 void Inicializa_registroPoPs(RegistroPoPs *reg);
 //coloca o registro em um estado vazio conhecido antes de inserir dados
 
 
 int Ler_registroPoPs(FILE *arquivo, RegistroPoPs *reg); 
-int Ler_registroConexao(FILE *arquivo, RegistroConexao *reg); 
+
 // le registro ativo ou removido e deixa o ponteiro no proximo registro
 
-int Ler_registro_offset(FILE *arquivo, long long offset, Registro *reg);
+int Ler_registro_offset(FILE *arquivo, long long offset, RegistroPoPs *reg);
 
 //le um registro do arquivo, por campo e retorna 1 se leu ou 0 se deu erro
 
 // completa com '$' ate tamanhoRegistro, retorna 0 se os dados nao couberem
-int Escrever_registro(FILE *arquivo, const Registro *reg);
+int Escrever_registro(FILE *arquivo, const RegistroPoPs *reg);
 //escreve um registro no arquivo com todos os campos em ordem
 
-void Imprimir_registro(const Registro *reg);
+void Imprimir_registro(const RegistroPoPs *reg);
 
 // valorCampo precisa ter TAM_MAX_STRING colunas, por causa dos campos string
-int registro_SatisfazCriterio(const Registro *reg, char nomeCampo[][TAM_NOME_CAMPO], char valorCampo[][TAM_MAX_STRING], int quantCampos);
+int registro_SatisfazCriterio(const RegistroPoPs *reg, char nomeCampo[][TAM_NOME_CAMPO], char valorCampo[][TAM_MAX_STRING], int quantCampos);
 
 int campoIntCMP(const char *valorTexto);
 
-void Inicializa_cabecalho(Cabecalho *cab);
-int Ler_Cabecalho(FILE *arquivo, Cabecalho *cab);
-void Escrever_Cabecalho(FILE *arquivo, const Cabecalho *cab);
+void Inicializa_cabecalho(CabecalhoPoPs *cab);
+int Ler_Cabecalho(FILE *arquivo, CabecalhoPoPs *cab);
+void Escrever_Cabecalho(FILE *arquivo, const CabecalhoPoPs *cab);
 
-int calcula_tamanho_registro(const Registro *reg);
-int tamanho_total_registro(const Registro *reg);
+int calcula_tamanho_registro(const RegistroPoPs *reg);
+int tamanho_total_registro(const RegistroPoPs *reg);
 
 
 #endif

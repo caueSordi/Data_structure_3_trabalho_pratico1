@@ -3,7 +3,7 @@
 #include <string.h>
 
 #include "fornecidas.h"
-#include "registro.h"
+#include "registroconexao.h"
 #include "arquivos.h"
 #include "busca.h"
 #include "funcoes.h"
