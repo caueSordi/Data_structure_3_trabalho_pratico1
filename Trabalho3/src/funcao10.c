@@ -12,7 +12,7 @@
 // Funcao 10:lista todos os registros (todos registros nao excluidos)
 //  alterado: agora e a funcionalidade 10 (SELECT) do Trabalho 2
 
-void funcao_READ_ALL(char *nomeBin)
+void funcao_READ_ALLPoPs(char *nomeBin)
 {
     // USAR AS FUNCOES DO ARQUVIO.H
     FILE *arqBIN = fopen(nomeBin, "rb");

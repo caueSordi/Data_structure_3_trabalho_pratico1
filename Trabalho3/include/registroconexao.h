@@ -63,5 +63,8 @@ int campoIntCMP(char *valorTexto);
 
 char campoCharCMP(char *valorTexto);
 
+int Ler_Cabecalho1(FILE *arquivo, CabecalhoConexao *cab);
+
+
 
 #endif

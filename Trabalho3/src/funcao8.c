@@ -11,7 +11,7 @@
 
 // Função 8: Leitura do CSV, Criação e Escrita no .bin
 //  alterado: agora e a funcionalidade 8 (CREATE TABLE) do trabalho 2
-void funcao_CREATE(char *nomeCSV, char *nomeBin)
+void funcao_CREATEPoPs(char *nomeCSV, char *nomeBin)
 {
     FILE *arqCSV, *arqBIN;
 

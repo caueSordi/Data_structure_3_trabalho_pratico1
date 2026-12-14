@@ -2,6 +2,5 @@
 #define FUNCAO9_H
 
 
-void funcao_READ_ALL(char *nomeBin); //agora e o SELECT (10) do TP2
-
+void funcao_CREATE_INDEX(char *nomeBin, char *nomeIndice);
 #endif

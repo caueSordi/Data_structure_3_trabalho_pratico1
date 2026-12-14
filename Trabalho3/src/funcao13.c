@@ -104,7 +104,7 @@ int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, RegistroPoPs *re
 // Fluxo: carrega o indice na memoria, marca binario e indice como inconsistentes,
 // insere cada registro com insere_registro_worst_fit e, no fim, regrava
 // cabecalho e indice como consistentes.
-void funcao_INSERT(char *nomeBin, char *nomeIdx, int n)
+void funcao_INSERTPoPs(char *nomeBin, char *nomeIdx, int n)
 {
     FILE *arqBIN = fopen(nomeBin, "rb+");
     FILE *arqIdx = fopen(nomeIdx, "rb+");

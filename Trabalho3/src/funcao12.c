@@ -96,7 +96,7 @@ void remocao_logica(FILE *ArqBin, RegistroIndice *Idx, int *qtdIdx, CabecalhoPoP
         remove_chaveIdx(Idx, qtdIdx, id);
     }
 }
-void funcao_DELETE(char *nomeBin, char *nomeIndice, int n)
+void funcao_DELETEPoPs(char *nomeBin, char *nomeIndice, int n)
 {
 
     FILE *arqBIN = fopen(nomeBin, "rb+");

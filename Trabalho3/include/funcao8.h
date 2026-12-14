@@ -2,6 +2,6 @@
 #define FUNCAO8_H
 
 
-void funcao_CREATE_INDEX(char *nomeBin, char *nomeIndice); //case 9
+void funcao_CREATEPoPs(char *nomeCSV, char *nomeBin);
 
 #endif

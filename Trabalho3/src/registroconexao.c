@@ -120,3 +120,19 @@ char campoCharCMP(char *valorTexto){
     }
     return valorTexto[0]; // já sem aspas, se você tratou isso no ScanQuoteString
 }
+
+int Ler_Cabecalho1(FILE *arquivo, CabecalhoConexao *cab)
+{
+    arquivo_inicio(arquivo);
+    if (fread(&cab->status, sizeof(char), 1, arquivo) != 1)
+        return 0;
+    if (fread(&cab->topoPilha, sizeof(long long), 1, arquivo) != 1)
+        return 0;
+    if (fread(&cab->proxRNN, sizeof(long long), 1, arquivo) != 1)
+        return 0;
+    if (fread(&cab->nroRegRem, sizeof(int), 1, arquivo) != 1)
+        return 0;
+    if (fread(&cab->nroPares, sizeof(int), 1, arquivo) != 1)
+        return 0;
+    return 1;
+}

@@ -50,7 +50,7 @@ void atualiza_registro(Criterio *dados, int nDados, RegistroPoPs *reg)
 //  - se o registro atualizado cabe no espaco antigo: sobrescreve no mesmo lugar
 //    (o indice so muda se o idPoPs mudou)
 //  - se nao cabe: remove logicamente o antigo e insere o novo com Worst Fit
-void funcao_UPDATE(char *nomeBin, char *nomeIdx, int n)
+void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
 {
     FILE *arqBIN = fopen(nomeBin, "rb+");
     FILE *arqIdx = fopen(nomeIdx, "rb+");

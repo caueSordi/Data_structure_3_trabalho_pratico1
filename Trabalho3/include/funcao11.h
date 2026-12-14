@@ -2,6 +2,6 @@
 #define FUNCAO11_H
 
 
-void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas);// case 11 da busca sequencial e indexada
+void funcao_READVALUEPoPs(char *nomeBin, char *nomeIndice, int nBuscas);// case 11 da busca sequencial e indexada
 
 #endif

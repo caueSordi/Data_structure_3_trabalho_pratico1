@@ -6,6 +6,6 @@
 
 void remove_chaveIdx(RegistroIndice *Idx, int *qtdIdx, int idRem);
 void remocao_logica(FILE *ArqBin, RegistroIndice *Idx, int *qtdIdx, CabecalhoPoPs *cab, long long posReg, int tamReg, int id);
-void funcao_DELETE(char *nomeBin, char *nomeIndice, int n); //funcao 12: delete campos
+void funcao_DELETEPoPs(char *nomeBin, char *nomeIndice, int n); //funcao 12: delete campos
 
 #endif

@@ -179,3 +179,4 @@ long long busca_binaria_indice(RegistroIndice *indices, int qtd, int idBuscado)
 /* removido:
 os campos idPoPsConectado, velocidade e unidadeMedida do campoBate
 a variavel rrn do Buscar_sequencial pq nao usamos mais RRN*/
+
