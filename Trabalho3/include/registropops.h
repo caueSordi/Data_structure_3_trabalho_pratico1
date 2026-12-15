@@ -61,7 +61,7 @@ int Ler_registro_offset(FILE *arquivo, long long offset, RegistroPoPs *reg);
 //le um registro do arquivo, por campo e retorna 1 se leu ou 0 se deu erro
 
 // completa com '$' ate tamanhoRegistro, retorna 0 se os dados nao couberem
-int Escrever_registro(FILE *arquivo, const RegistroPoPs *reg);
+int Escrever_registro2(FILE *arquivo, const RegistroPoPs *reg);
 //escreve um registro no arquivo com todos os campos em ordem
 
 void Imprimir_registro(const RegistroPoPs *reg);
@@ -73,7 +73,7 @@ int campoIntCMP(const char *valorTexto);
 
 void Inicializa_cabecalho(CabecalhoPoPs *cab);
 int Ler_Cabecalho(FILE *arquivo, CabecalhoPoPs *cab);
-void Escrever_Cabecalho(FILE *arquivo, const CabecalhoPoPs *cab);
+void Escrever_Cabecalho2(FILE *arquivo, const CabecalhoPoPs *cab);
 
 int calcula_tamanho_registro(const RegistroPoPs *reg);
 int tamanho_total_registro(const RegistroPoPs *reg);

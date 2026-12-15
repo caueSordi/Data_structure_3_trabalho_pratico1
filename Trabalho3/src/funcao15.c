@@ -8,10 +8,10 @@
 #include "busca.h"
 #include "funcoes.h"
 
-
 #define TAM_CABECALHO1 17
 #define TAM_CABECALHO2 25
-typedef struct {
+typedef struct
+{
     char nomeCampo[TAM_NOME_CAMPO];
     int numOrd;
 } campoOrdenacao;
@@ -19,79 +19,184 @@ typedef struct {
 typedef int (*FuncaoComparacao)(const void *, const void *);
 
 static campoOrdenacao *g_campos;
-static int g_nCanpos;
+static int g_nCampos;
 
-//funcoes de comparação
+// funcoes de comparação
 static int comparaCampoInt(int a, int b)
 {
-    if( a < b) return -1;
-    if(a > b) return 1;
+    if (a < b)
+        return -1;
+    if (a > b)
+        return 1;
 
     return 0;
 }
 
-static int comparaCampoIntNulo(int a , int b){
-    int aNulo =0;
+static int comparaCampoIntNulo(int a, int b)
+{
+    int aNulo = 0;
     int bNulo = 0;
 
-    if( a == -1) aNulo = 1;
-    if( b == -1) bNulo = 1;
+    if (a == -1)
+        aNulo = 1;
+    if (b == -1)
+        bNulo = 1;
 
-    if (aNulo == 1 && bNulo == 1) return 0;
-    if(aNulo == 1) return 1;
-    if( bNulo == 1) return -1;
+    if (aNulo == 1 && bNulo == 1)
+        return 0;
+    if (aNulo == 1)
+        return 1;
+    if (bNulo == 1)
+        return -1;
 
     return comparaCampoInt(a, b);
-    
 }
 
-static int comparaCampoStringNulo(const char *a , const char *b){
-    int aNulo =0;
+static int comparaCampoStringNulo(const char *a, const char *b)
+{
+    int aNulo = 0;
     int bNulo = 0;
 
-    if( a == NULL || a[0] == '\0') aNulo = 1;
-    if( b == NULL || b[0] == '\0') bNulo = 1;
+    if (a == NULL || a[0] == '\0')
+        aNulo = 1;
+    if (b == NULL || b[0] == '\0')
+        bNulo = 1;
 
-    if (aNulo == 1 && bNulo == 1) return 0;
-    if(aNulo == 1) return 1;
-    if( bNulo == 1) return -1;
+    if (aNulo == 1 && bNulo == 1)
+        return 0;
+    if (aNulo == 1)
+        return 1;
+    if (bNulo == 1)
+        return -1;
 
-    return strcmp(a,b);
-    
+    return strcmp(a, b);
 }
 
-static int comparaCampoCharNulo( char a ,  char b){
-    int aNulo =0;
+static int comparaCampoCharNulo(char a, char b)
+{
+    int aNulo = 0;
     int bNulo = 0;
 
-    if( a == '$') aNulo = 1;
-    if( b == '$') bNulo = 1;
+    if (a == '$')
+        aNulo = 1;
+    if (b == '$')
+        bNulo = 1;
 
-    if (aNulo == 1 && bNulo == 1) return 0;
-    if(aNulo == 1) return 1;
-    if( bNulo == 1) return -1;
+    if (aNulo == 1 && bNulo == 1)
+        return 0;
+    if (aNulo == 1)
+        return 1;
+    if (bNulo == 1)
+        return -1;
 
-    return comparaCampoInt((unsigned char) a, (unsigned char)b);
-    
+    return comparaCampoInt((unsigned char)a, (unsigned char)b);
 }
 
-static int comparaRegistroConexao(const void *pont_a, const void *pont_b){
-    const RegistroConexao *regA =  (const RegistroConexao *) pont_a;
-    const RegistroConexao *regB =  (const RegistroConexao *) pont_b;
+static int comparaRegistroConexao(const void *pont_a, const void *pont_b)
+{
+    const RegistroConexao *regA = (const RegistroConexao *)pont_a;
+    const RegistroConexao *regB = (const RegistroConexao *)pont_b;
 
     int resultado;
 
-    for(int i =0; i < g_nCanpos; i++)
+    for (int i = 0; i < g_nCampos; i++)
     {
-        
+        resultado = 0;
+
+        if (strcmp(g_campos[i].nomeCampo, "idPoPs") == 0)
+        {
+            resultado = comparaCampoInt(regA->IDPoPs, regB->IDPoPs);
+        }
+        else if (strcmp(g_campos[i].nomeCampo, "idPoPsConectado") == 0)
+        {
+            resultado = comparaCampoInt(regA->IDPoPs_Conectado, regB->IDPoPs_Conectado);
+        }
+        else if (strcmp(g_campos[i].nomeCampo, "velocidade") == 0)
+        {
+            resultado = comparaCampoIntNulo(regA->velocidade, regB->velocidade);
+        }
+        else if (strcmp(g_campos[i].nomeCampo, "unidadeMedida") == 0)
+        {
+            resultado = comparaCampoCharNulo(regA->unidade_medida, regB->unidade_medida);
+        }
+
+        //se resultado for diff de 0, ja temos um veredito
+         if (resultado != 0)
+        {
+            return resultado;
+        }
     }
+
+    //caso nao, houve empate
+    return 0;
+
 }
-//realiza o swap sem requisito do tipo
-static void swap(void *a, void *b, size_t tam){
+
+static int comparaCampoSiglaNulo(const char *a, const char *b)
+{
+    int aNulo = 0;
+    int bNulo = 0;
+
+    if (a[0] == '$')
+        aNulo = 1;
+    if (b[0] == '$')
+        bNulo = 1;
+
+    if (aNulo == 1 && bNulo == 1)
+        return 0;
+    if (aNulo == 1)
+        return 1;
+    if (bNulo == 1)
+        return -1;
+
+    return strncmp(a, b, 2);  
+}
+static int comparaRegistroPoPs(const void *pont_a, const void *pont_b)
+{
+    const RegistroPoPs *regA = (const RegistroPoPs *)pont_a;
+    const RegistroPoPs *regB = (const RegistroPoPs *)pont_b;
+
+    int resultado;
+
+    for (int i = 0; i < g_nCampos; i++)
+    {
+        resultado = 0;
+
+        if (strcmp(g_campos[i].nomeCampo, "idPoPs") == 0)
+        {
+            resultado = comparaCampoInt(regA->idPoPs, regB->idPoPs);
+        }
+        else if (strcmp(g_campos[i].nomeCampo, "siglaPais") == 0)
+        {
+            resultado = comparaCampoSiglaNulo(regA->siglaPais, regB->siglaPais);
+        }
+        else if (strcmp(g_campos[i].nomeCampo, "nomePoPs") == 0)
+        {
+            resultado = comparaCampoStringNulo(regA->nomePoPs, regB->nomePoPs);
+        }
+        else if (strcmp(g_campos[i].nomeCampo, "nomePais") == 0)
+        {
+            resultado = comparaCampoStringNulo(regA->nomePais, regB->nomePais);
+        }
+
+        //se resultado for diff de 0, ja temos um veredito
+         if (resultado != 0)
+        {
+            return resultado;
+        }
+    }
+
+    //caso nao, houve empate
+    return 0;
+    
+}
+// realiza o swap sem requisito do tipo
+static void swap(void *a, void *b, size_t tam)
+{
     unsigned char *pont_a = a;
     unsigned char *pont_b = b, aux;
 
-    while(tam--)
+    while (tam--)
     {
         aux = *pont_a;
         *pont_a++ = *pont_b;
@@ -99,83 +204,227 @@ static void swap(void *a, void *b, size_t tam){
     }
 }
 
-static void particiona(unsigned char *base, int inicio, int final, size_t tam, FuncaoComparacao cmp){
-    while(inicio < final){
-        //escolha do pivo
-        int meio = inicio + (final - inicio) /2;
-        swap(base + meio * tam, base + final *tam, tam);
+static void particiona(unsigned char *base, int inicio, int final, size_t tam, FuncaoComparacao cmp)
+{
+    while (inicio < final)
+    {
+        // escolha do pivo
+        int meio = inicio + (final - inicio) / 2;
+        swap(base + meio * tam, base + final * tam, tam);
 
-        void *pivo = base + final * tam;;
+        void *pivo = base + final * tam;
+        ;
         int i = inicio;
-        for (int j = inicio; j< final; j++)
+        for (int j = inicio; j < final; j++)
         {
-            if(cmp(base +j *tam, pivo) < 0 ){
+            if (cmp(base + j * tam, pivo) < 0)
+            {
                 swap(base + i * tam, base + j * tam, tam);
                 i++;
             }
         }
 
-        swap(base + i * tam, base  + final*tam, tam);
-        //lida com a parte menor
-        if( i - inicio < final - i){
-            particiona(base, inicio, i -1, tam, cmp);
+        swap(base + i * tam, base + final * tam, tam);
+        // lida com a parte menor
+        if (i - inicio < final - i)
+        {
+            particiona(base, inicio, i - 1, tam, cmp);
             inicio = i + 1;
         }
-        else{
-            particiona(base, i+1, final, tam, cmp);
-            final = i -1;
+        else
+        {
+            particiona(base, i + 1, final, tam, cmp);
+            final = i - 1;
         }
-
     }
 }
 
-void quicksort(void *base, int n, size_t tam, FuncaoComparacao cmp){
-    if(base == NULL || n < 2)
+void quicksort(void *base, int n, size_t tam, FuncaoComparacao cmp)
+{
+    if (base == NULL || n < 2)
     {
         return;
     }
-    particiona((unsigned char *)base, 0, n -1, tam, cmp);
+    particiona((unsigned char *)base, 0, n - 1, tam, cmp);
 }
 
-
-void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n){
+void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
+{
     campoOrdenacao campoOrd[n];
 
-    for(int i=0; i< n; i++)
+
+    // abertura dos arquivos conforme o tipo
+    FILE *arqBIN, *arqNovo;
+    arquivo_Abertura(&arqBIN, nomeBin1, "rb");
+    if (arqBIN == NULL)
+    {
+        printf("Falha no processamento do arquivo.\n");
+        fclose(arqBIN);
+        return 1;
+    }
+
+    // criando o novo arquivo ebinario
+    arquivo_Abertura(&arqNovo, nomeNovoArq, "wb");
+    if(arqNovo == NULL)
+    {
+        printf("Falha no processamento do arquivo.\n");
+        fclose(arqNovo);
+        return 1;
+    }
+
+
+    //leitura dos campos 
+
+    for (int i = 0; i < n; i++)
     {
         scanf("%d %s", &campoOrd[i].numOrd, campoOrd[i].nomeCampo);
     }
 
-    //abertura dos arquivos conforme o tipo
-    FILE *arqBIN, *arqNovo;
-    arquivo_Abertura(arqBIN, nomeBin1, "rb");
-    
-    //criando o novo arquivo ebinario 
-    arquivo_Abertura(&arqNovo, nomeNovoArq, "wb");
+    g_campos = campoOrd;
+    g_nCampos = n;
 
-    //leitura do arquivo 1 e verificação
-    //posicionando conforme o tamanho do cab 1 ou 2
-    int qtdReg =0;
+
+    
     if (tipoarq == 1)
     {
-        RegistroConexao *reg;
-        CabecalhoConexao *cab;
-        Ler_Cabecalho1(arqBIN, &cab);
+        CabecalhoConexao cab1;
+        Ler_Cabecalho1(arqBIN, &cab1);
+        if(cab1.status == '0'){
+            fclose(arqBIN);
+            fclose(arqNovo);
+            printf("Falha no processamento de arquivo.\n");
+            return 1;
+        }
+        int total = cab1.proxRNN;
+        int qtd = 0;
+        RegistroConexao *reg1 = malloc(total * sizeof(RegistroConexao));
 
-        qtdReg = cab->nroPares;
-    
+        //carregando os registro na RAM
+        for(int i=0; i< total; i++){
+            RegistroConexao  aux;
+
+            Ler_registro(arqBIN, &aux);
+            if (aux.removido == REGISTRO_REMOVIDO)
+                continue;
+            //os reg validos serao armazenados
+            reg1[qtd] = aux;
+            qtd++;
+
+        }
+
+        //ordenando o registro
+        quicksort(reg1, qtd, sizeof(RegistroConexao), comparaRegistroConexao);
+
+
+        //montando o novo cabecalho
+        CabecalhoConexao novo;
+        novo.status = '0';
+        novo.topoPilha = -1;
+        novo.proxRNN = qtd;
+        novo.nroRegRem = 0;
+        novo.nroPares = cab1.nroPares;
+
+        //escrita no novo arquivo
+        Escrever_Cabecalho(arqNovo, &novo);
+        for(int i=0; i< qtd; i++){
+            reg1[i].removido = '0';
+            reg1[i].encadeamento_pilha = -1;
+            Escrever_registro(arqNovo, &reg1[i]);
+        }
+
+        novo.status = '1';
+        fseek(arqNovo, 0, SEEK_SET);
+        Escrever_Cabecalho(arqNovo, &novo);
+
+        free(reg1);
+
+        
     }
-    else{
-        fseek(arqBIN, TAM_CABECALHO2-4, SEEK_SET);
-        RegistroPoPs *reg;
-        CabecalhoPoPs *cab;
-        Ler_Cabecalho(arqBIN, &cab);
+    else
+    {
+        CabecalhoPoPs cab2;
+        Ler_Cabecalho1(arqBIN, &cab2);
+        if(cab2.status == '0'){
+            fclose(arqBIN);
+            fclose(arqNovo);
+            printf("Falha no processamento de arquivo.\n");
+            return 1;
+        }
+        int capacidade = 16;
+        int qtd = 0;
+        RegistroPoPs *reg2 = malloc(capacidade * sizeof(RegistroPoPs));
 
-        qtdReg = cab->nroPoPs;
+        long long offset = TAM_CABECALHO2;
+        //carregando os registro na RAM
+        while(offset < cab2.proxByteOffset){
+            RegistroPoPs  aux;
+            Ler_registroPoPs(arqBIN, &aux);
+
+            offset += 5 + aux.tamanhoRegistro;
+
+            if (aux.removido == REGISTRO_REMOVIDO)
+                continue;
+            
+            if( qtd == capacidade){
+                capacidade *= 2;
+                reg2 = realloc(reg2, capacidade * sizeof(RegistroPoPs));
+            }
+            reg2[qtd] = aux;
+           
+        }
+
+        //ordenando o registro
+        quicksort(reg2, qtd, sizeof(RegistroPoPs), comparaRegistroPoPs);
+
+
+        //montando o novo cabecalho
+        CabecalhoPoPs novo;
+        novo.status = '0';
+        novo.topoLista = -1;
+        novo.nroRegRem = 0;
+        novo.nroPoPs = qtd;
+        novo.proxByteOffset = TAM_CABECALHO2;
+
+        //escrita no novo arquivo
+        Escrever_Cabecalho(arqNovo, &novo);
+
+        for(int i=0; i< qtd; i++){
+            reg2[i].removido = '0';
+            reg2[i].encadeamento = -1;
+            
+            int tamNomePoPs, tamNomePais;
+            if(reg2[i].nomePoPs != NULL){
+                tamNomePoPs =  (int)strlen(reg2[i].nomePoPs );
+            }
+            else{
+                tamNomePoPs = 0;
+            }
+            if(reg2[i].nomePais != NULL){
+                tamNomePais = (int)strlen(reg2[i].nomePais);
+            }
+            else{
+                tamNomePais = 0;
+            }
+
+            int qtdConteudo =  14 + (tamNomePoPs+1) + (tamNomePais+1);
+            reg2[i].tamanhoRegistro = qtdConteudo + 5;//campos fixos
+
+            Escrever_registro2(arqNovo, &reg2[i]);
+            novo.proxByteOffset += 5 + qtdConteudo;
+        }
+
+        novo.status = '1';
+        fseek(arqNovo, 0, SEEK_SET);
+        Escrever_Cabecalho(arqNovo, &novo);
+
+        free(reg2);
         
     }
 
+    fclose(arqBIN);
+    fclose(arqNovo);
 
-
-}   
-
+    BinarioNaTela(arqNovo);
+    return ;
+    
+}

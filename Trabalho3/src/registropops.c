@@ -72,7 +72,7 @@ int Ler_registro_offset(FILE *arquivo, long long offset, RegistroPoPs *reg)
     return Ler_registro(arquivo, reg);
 }
 
-int Escrever_registro(FILE *arquivo, const RegistroPoPs *reg) // alterado: agora retorna int e reg e const @
+int Escrever_registro2(FILE *arquivo, const RegistroPoPs *reg) // alterado: agora retorna int e reg e const @
 {
     int usado = calcula_tamanho_registro(reg); // novo: bytes usados pelos dados @
     char delimitador = DELIMITADOR;            // novo @
@@ -215,7 +215,7 @@ int Ler_Cabecalho(FILE *arquivo, CabecalhoPoPs *cab)
 }
 
 // novo: escreve o cabecalho no inicio do arquivo, campo a campo @
-void Escrever_Cabecalho(FILE *arquivo, const CabecalhoPoPs *cab)
+void Escrever_Cabecalho2(FILE *arquivo, const CabecalhoPoPs *cab)
 {
     arquivo_inicio(arquivo);
     fwrite(&cab->status, sizeof(char), 1, arquivo);
