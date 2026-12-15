@@ -8,6 +8,7 @@
 #include "busca.h"
 #include "funcoes.h"
 
+
 void funcao_JOIN(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
 {
     FILE *arquivo1, *arquivo2;

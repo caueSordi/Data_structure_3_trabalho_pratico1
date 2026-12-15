@@ -8,6 +8,8 @@ int main()
 {
 
     char nomeCSV[50], nomeBin[50], nomeIndice[50], novoarq[50]; // nomeIndice adicionado
+    char campo1[50], campo2[50], nomeBin2[50];
+
     int func = 0, n = 0,RRN = 0, quantBusca = 0, tipoarq;                         // n para quantidade de buscas
     scanf("%d", &func);
 
@@ -80,6 +82,7 @@ int main()
         scanf("%s %s %d", nomeBin, nomeIndice, &n);
         funcao_INSERTPoPs(nomeBin, nomeIndice, n);
         break;
+        
     case 14:
         scanf("%s %s %d", nomeBin, nomeIndice, &n);
         funcao_UPDATEPoPs(nomeBin, nomeIndice, n);
@@ -89,10 +92,15 @@ int main()
         scanf("%s %d %s %d", nomeBin, &tipoarq, novoarq, &n);
         funcao_ORDERBY(nomeBin, tipoarq, novoarq, n);
         break;
+
     case 16:
-        char campo1[50], campo2[50], nomeBin2[50];
         scanf("%s %s %s %s", nomeBin,campo1, nomeBin2, campo2);
         funcao_JOIN(nomeBin, campo1, nomeBin2, campo2);
+        break;
+
+    case 17:
+        scanf("%s %s %s %s", nomeBin,campo1, nomeBin2, campo2);
+        funcao_GRAFO(nomeBin, campo1, nomeBin2, campo2);
         break;
     }
     return 0;

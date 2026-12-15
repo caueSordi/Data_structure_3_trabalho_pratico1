@@ -20,8 +20,8 @@
 #include "funcao14.h"
 #include "funcao15.h"
 #include "funcao16.h"
-/*#include "funcao17.h"
-#include "funcao18.h"
+#include "funcao17.h"
+/*#include "funcao18.h"
 #include "funcao19.h"
 #include "funcao20.h"*/
 
