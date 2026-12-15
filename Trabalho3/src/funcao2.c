@@ -25,7 +25,7 @@ int funcao_READ_ALL(char *nomeBin)
 
     // lê cabecalho
     CabecalhoConexao cab;
-    if (!Ler_Cabecalho(arqBIN, &cab))
+    if (!Ler_CabecalhoConexao(arqBIN, &cab))
     {
         printf("Falha no processamento do arquivo.\n");
         return 1;
@@ -44,12 +44,12 @@ int funcao_READ_ALL(char *nomeBin)
     RegistroConexao reg;
     int encontrado = 0;
 
-    while (Ler_registro(arqBIN, &reg))
+    while (Ler_registroConexao(arqBIN, &reg))
     {
         if (reg.removido == REGISTRO_REMOVIDO)
             continue;
 
-        Imprimir_registro(&reg);
+        Imprimir_registroConexao(&reg);
         encontrado = 1;
     }
     // Fim da leitura dos registros

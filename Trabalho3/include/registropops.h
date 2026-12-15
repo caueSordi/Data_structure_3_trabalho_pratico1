@@ -1,5 +1,5 @@
 #ifndef REGISTROPOPS_H
-#define REGISTROPOS_H
+#define REGISTROPOPS_H
 #include <stdio.h>
 
 
@@ -36,7 +36,7 @@ typedef struct  {
 } CabecalhoPoPs;
 
 
-typedef struct registro {
+typedef struct registroPoPs {
     char removido;
     int tamanhoRegistro;
     long long encadeamento; // byte offset do proximo removido da lista
@@ -56,27 +56,27 @@ int Ler_registroPoPs(FILE *arquivo, RegistroPoPs *reg);
 
 // le registro ativo ou removido e deixa o ponteiro no proximo registro
 
-int Ler_registro_offset(FILE *arquivo, long long offset, RegistroPoPs *reg);
+int Ler_registro_offsetPoPs(FILE *arquivo, long long offset, RegistroPoPs *reg);
 
 //le um registro do arquivo, por campo e retorna 1 se leu ou 0 se deu erro
 
 // completa com '$' ate tamanhoRegistro, retorna 0 se os dados nao couberem
-int Escrever_registro2(FILE *arquivo, const RegistroPoPs *reg);
+int Escrever_registroPoPs(FILE *arquivo, const RegistroPoPs *reg);
 //escreve um registro no arquivo com todos os campos em ordem
 
-void Imprimir_registro(const RegistroPoPs *reg);
+void Imprimir_registroPoPs(const RegistroPoPs *reg);
 
 // valorCampo precisa ter TAM_MAX_STRING colunas, por causa dos campos string
-int registro_SatisfazCriterio(const RegistroPoPs *reg, char nomeCampo[][TAM_NOME_CAMPO], char valorCampo[][TAM_MAX_STRING], int quantCampos);
+int registro_SatisfazCriterioPoPs(const RegistroPoPs *reg, char nomeCampo[][TAM_NOME_CAMPO], char valorCampo[][TAM_MAX_STRING], int quantCampos);
 
-int campoIntCMP(const char *valorTexto);
+int campoIntCMPPoPs(const char *valorTexto);
 
-void Inicializa_cabecalho(CabecalhoPoPs *cab);
-int Ler_Cabecalho(FILE *arquivo, CabecalhoPoPs *cab);
-void Escrever_Cabecalho2(FILE *arquivo, const CabecalhoPoPs *cab);
+void Inicializa_cabecalhoPoPs(CabecalhoPoPs *cab);
+int Ler_CabecalhoPoPs(FILE *arquivo, CabecalhoPoPs *cab);
+void Escrever_CabecalhoPoPs(FILE *arquivo, const CabecalhoPoPs *cab);
 
-int calcula_tamanho_registro(const RegistroPoPs *reg);
-int tamanho_total_registro(const RegistroPoPs *reg);
+int calcula_tamanho_registroPoPs(const RegistroPoPs *reg);
+int tamanho_total_registroPoPs(const RegistroPoPs *reg);
 
 
 #endif

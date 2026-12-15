@@ -46,14 +46,14 @@ int funcao_READVALUE(int quantBusca, char *nomeBin)
         // posicionado o seek apos o cabecalho
         arquivo_PosCabecalho(arqBIN);
 
-        while (Ler_registro(arqBIN, &reg))
+        while (Ler_registroConexao(arqBIN, &reg))
         {
             if (reg.removido == REGISTRO_REMOVIDO)
                 continue;
 
-            if (registro_SatisfazCriterio(&reg, nomeCampo, valorCampo, quantCampos))
+            if (registro_SatisfazCriterioConexao(&reg, nomeCampo, valorCampo, quantCampos))
             {
-                Imprimir_registro(&reg);
+                Imprimir_registroConexao(&reg);
 
                 encontrado = 1;
             }

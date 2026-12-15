@@ -20,7 +20,7 @@ int funcao_UPDATE(char *nomeBin, int quantBusca)
     }
 
     CabecalhoConexao cab;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoConexao(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -29,7 +29,7 @@ int funcao_UPDATE(char *nomeBin, int quantBusca)
 
     cab.status = '0';
     fseek(arqBIN, 0, SEEK_SET);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoConexao(arqBIN, &cab);
 
     for (int i = 0; i < quantBusca; i++)
     {
@@ -74,7 +74,7 @@ int funcao_UPDATE(char *nomeBin, int quantBusca)
             long pos_atual = ftell(arqBIN);
             RegistroConexao reg;
 
-            if (!Ler_registro(arqBIN, &reg))
+            if (!Ler_registroConexao(arqBIN, &reg))
                 break;
 
             if (reg.removido == REGISTRO_REMOVIDO)
@@ -84,7 +84,7 @@ int funcao_UPDATE(char *nomeBin, int quantBusca)
             }
 
             // REAPROVEITA SUA FUNCAO DE BUSCA (Funcao 3)
-            if (registro_SatisfazCriterio(&reg, buscaCampo, buscaValor, nCriteriosBusca))
+            if (registro_SatisfazCriterioConexao(&reg, buscaCampo, buscaValor, nCriteriosBusca))
             {
 
                 // ATUALIZANDO OS CAMPOS
@@ -110,7 +110,7 @@ int funcao_UPDATE(char *nomeBin, int quantBusca)
 
                 // Volta e sobrescreve o registro atualizado
                 fseek(arqBIN, pos_atual, SEEK_SET);
-                Escrever_registro(arqBIN, &reg);
+                Escrever_registroConexao(arqBIN, &reg);
             }
             rrn++;
         }
@@ -118,7 +118,7 @@ int funcao_UPDATE(char *nomeBin, int quantBusca)
 
     cab.status = '1';
     fseek(arqBIN, 0, SEEK_SET);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoConexao(arqBIN, &cab);
 
     fclose(arqBIN);
     BinarioNaTela(nomeBin);

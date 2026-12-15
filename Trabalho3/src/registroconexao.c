@@ -1,7 +1,9 @@
+#include <string.h>
+#include <stdlib.h>
 #include "registroconexao.h"
 #include "arquivos.h"
 
-void Inicializa_registro(RegistroConexao *reg)
+void Inicializa_registroConexao(RegistroConexao *reg)
 {
     reg->removido = REGISTRO_NAO_REMOVIDO;
     reg->encadeamento_pilha = -1;
@@ -12,7 +14,7 @@ void Inicializa_registro(RegistroConexao *reg)
 
 }
 
-int Ler_registro(FILE *arquivo, RegistroConexao *reg) 
+int Ler_registroConexao(FILE *arquivo, RegistroConexao *reg) 
 {
     if (fread(&reg->removido,          sizeof(char), 1, arquivo) != 1) return 0;
     if (fread(&reg->encadeamento_pilha, sizeof(int),  1, arquivo) != 1) return 0;
@@ -23,17 +25,21 @@ int Ler_registro(FILE *arquivo, RegistroConexao *reg)
     return 1;
 }
 
+long RRN_posicao(int rrn)
+{
+    return (TAMANHO_CABECALHOCONEXAO + (long)rrn * TAMANHO_REGISTRO);
 
+}
 
-int Ler_registro_rrn(FILE *arquivo, int rrn, RegistroConexao *reg)
+int Ler_registro_rrnConexao(FILE *arquivo, int rrn, RegistroConexao *reg)
 {
     if (fseek(arquivo, RRN_posicao(rrn), SEEK_SET) != 0)
         return 0;
-    return Ler_registro(arquivo, reg);
+    return Ler_registroConexao(arquivo, reg);
 }
 
 
-void Escrever_registro(FILE *arquivo,  RegistroConexao *reg) 
+void Escrever_registroConexao(FILE *arquivo,  RegistroConexao *reg) 
 {
     fwrite(&reg->removido,          sizeof(char), 1, arquivo);
     fwrite(&reg->encadeamento_pilha, sizeof(int),  1, arquivo);
@@ -43,7 +49,7 @@ void Escrever_registro(FILE *arquivo,  RegistroConexao *reg)
     fwrite(&reg->unidade_medida,     sizeof(char), 1, arquivo);
 }
  
-void Imprimir_registro(const RegistroConexao *reg)
+void Imprimir_registroConexao(const RegistroConexao *reg)
 {
     if (reg->removido == REGISTRO_REMOVIDO)
         return; /* nunca imprime removidos */
@@ -69,16 +75,16 @@ void Imprimir_registro(const RegistroConexao *reg)
         printf("\"%c\"\n", reg->unidade_medida);
 }
 
-int registro_SatisfazCriterio(RegistroConexao *reg, char nomeCampo[][20], char valorCampo[][20], int quantCampos){
+int registro_SatisfazCriterioConexao(RegistroConexao *reg, char nomeCampo[][20], char valorCampo[][20], int quantCampos){
     for(int i=0; i< quantCampos; i++)
     {
         if(!strcmp(nomeCampo[i], "idPoPs")){
-            int valor = campoIntCMP(valorCampo[i]);
+            int valor = campoIntCMPConexao(valorCampo[i]);
             if(reg->IDPoPs != valor)
                 return 0;
         }
         else if(!strcmp(nomeCampo[i], "idPoPsConectado")){
-            int valor = campoIntCMP(valorCampo[i]);
+            int valor = campoIntCMPConexao(valorCampo[i]);
             if ((reg->IDPoPs_Conectado != valor))
             {
                 return 0;
@@ -86,7 +92,7 @@ int registro_SatisfazCriterio(RegistroConexao *reg, char nomeCampo[][20], char v
             
         }
          else if(!strcmp(nomeCampo[i], "velocidade")){
-            int valor = campoIntCMP(valorCampo[i]);
+            int valor = campoIntCMPConexao(valorCampo[i]);
             if ((reg->velocidade != valor))
             {
                 return 0;
@@ -94,7 +100,7 @@ int registro_SatisfazCriterio(RegistroConexao *reg, char nomeCampo[][20], char v
             
         }
          else if(!strcmp(nomeCampo[i], "unidadeMedida")){
-            int valor = campoCharCMP(valorCampo[i]);
+            int valor = campoCharCMPConexao(valorCampo[i]);
             if ((reg->unidade_medida != valor))
             {
                 return 0;
@@ -106,7 +112,7 @@ int registro_SatisfazCriterio(RegistroConexao *reg, char nomeCampo[][20], char v
     return 1;//passou por todos e nao achou
 }
 
-int campoIntCMP(char *valorTexto){
+int campoIntCMPConexao(char *valorTexto){
     if(!strcmp(valorTexto, "NULO")){
         return -1;
     }
@@ -114,25 +120,37 @@ int campoIntCMP(char *valorTexto){
     return aux;
 }
 
-char campoCharCMP(char *valorTexto){
+char campoCharCMPConexao(char *valorTexto){
     if(!strcmp(valorTexto, "NULO")){
         return '$';
     }
     return valorTexto[0]; // já sem aspas, se você tratou isso no ScanQuoteString
 }
 
-int Ler_Cabecalho1(FILE *arquivo, CabecalhoConexao *cab)
+int Ler_CabecalhoConexao(FILE *arq, CabecalhoConexao *cab)
 {
-    arquivo_inicio(arquivo);
-    if (fread(&cab->status, sizeof(char), 1, arquivo) != 1)
-        return 0;
-    if (fread(&cab->topoPilha, sizeof(long long), 1, arquivo) != 1)
-        return 0;
-    if (fread(&cab->proxRNN, sizeof(long long), 1, arquivo) != 1)
-        return 0;
-    if (fread(&cab->nroRegRem, sizeof(int), 1, arquivo) != 1)
-        return 0;
-    if (fread(&cab->nroPares, sizeof(int), 1, arquivo) != 1)
-        return 0;
-    return 1;
+    arquivo_inicio(arq);
+    fread(&cab->status, sizeof(char), 1, arq);
+    fread(&cab->topoPilha, sizeof(int), 1, arq);
+    fread(&cab->proxRNN, sizeof(int), 1, arq);
+    fread(&cab->nroRegRem, sizeof(int), 1, arq);
+    fread(&cab->nroPares, sizeof(int), 1, arq);
 }
+
+
+void Escrever_CabecalhoConexao(FILE *arquivo, const CabecalhoConexao *cab)
+{
+    if (arquivo == NULL || cab == NULL)
+    {
+        return;
+    }
+
+    fseek(arquivo, 0, SEEK_SET);
+
+    fwrite(&cab->status,    sizeof(char), 1, arquivo);
+    fwrite(&cab->topoPilha, sizeof(int),  1, arquivo);
+    fwrite(&cab->proxRNN,   sizeof(int),  1, arquivo);
+    fwrite(&cab->nroRegRem, sizeof(int),  1, arquivo);
+    fwrite(&cab->nroPares,  sizeof(int),  1, arquivo);
+}
+

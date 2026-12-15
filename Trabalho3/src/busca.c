@@ -104,7 +104,7 @@ static int campoBate(const RegistroPoPs *reg, const Criterio *c)
     return 0;
 }
 
-int Registro_satisfaz(const RegistroPoPs *reg, const Criterio *criterios, int nCriterios)
+int Registro_satisfazPoPs(const RegistroPoPs *reg, const Criterio *criterios, int nCriterios)
 {
     if (reg->removido == REGISTRO_REMOVIDO)
         return 0;
@@ -126,9 +126,9 @@ int Buscar_sequencial(FILE *arquivo, const Criterio *criterios, int nCriterios,
     arquivo_PosCabecalho(arquivo); // novo: comeca sempre no primeiro registro
     long long offset = arquivo_PosicaoAtual(arquivo);
 
-    while (Ler_registro(arquivo, &reg))
+    while (Ler_registroPoPs(arquivo, &reg))
     {
-        if (Registro_satisfaz(&reg, criterios, nCriterios))
+        if (Registro_satisfazPoPs(&reg, criterios, nCriterios))
         {
             if (total < maxResultados)
             {

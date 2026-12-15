@@ -117,7 +117,7 @@ void funcao_DELETEPoPs(char *nomeBin, char *nomeIndice, int n)
 
     CabecalhoPoPs cab;
     char statusIdx;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE || !arquivo_LeChar(arqIdx, &statusIdx) || statusIdx == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoPoPs(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE || !arquivo_LeChar(arqIdx, &statusIdx) || statusIdx == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -147,7 +147,7 @@ void funcao_DELETEPoPs(char *nomeBin, char *nomeIndice, int n)
     // marca arquivo como inconsistente durante a modificacao
     cab.status = STATUS_INCONSISTENTE;
     arquivo_inicio(arqBIN);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoPoPs(arqBIN, &cab);
 
     arquivo_inicio(arqIdx);
     arquivo_EscreveChar(arqIdx, STATUS_INCONSISTENTE);
@@ -172,14 +172,14 @@ void funcao_DELETEPoPs(char *nomeBin, char *nomeIndice, int n)
             long long posReg = posicao;
             RegistroPoPs reg;
             arquivo_Posiciona(arqBIN, posReg);
-            if (!Ler_registro(arqBIN, &reg))
+            if (!Ler_registroPoPs(arqBIN, &reg))
                 break;
 
             posicao = posReg + reg.tamanhoRegistro;
 
             if (reg.removido == REGISTRO_REMOVIDO)
                 continue;
-            if (!Registro_satisfaz(&reg, criterios, nCriterios))
+            if (!Registro_satisfazPoPs(&reg, criterios, nCriterios))
                 continue;
             remocao_logica(arqBIN, Idxs, &qtdIdx, &cab, posReg, reg.tamanhoRegistro, reg.idPoPs);
         }
@@ -187,7 +187,7 @@ void funcao_DELETEPoPs(char *nomeBin, char *nomeIndice, int n)
 
     cab.status = STATUS_CONSISTENTE;
     arquivo_inicio(arqBIN);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoPoPs(arqBIN, &cab);
     fclose(arqBIN);
 
     // regravando o arqIdx

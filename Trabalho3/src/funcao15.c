@@ -120,16 +120,15 @@ static int comparaRegistroConexao(const void *pont_a, const void *pont_b)
             resultado = comparaCampoCharNulo(regA->unidade_medida, regB->unidade_medida);
         }
 
-        //se resultado for diff de 0, ja temos um veredito
-         if (resultado != 0)
+        // se resultado for diff de 0, ja temos um veredito
+        if (resultado != 0)
         {
             return resultado;
         }
     }
 
-    //caso nao, houve empate
+    // caso nao, houve empate
     return 0;
-
 }
 
 static int comparaCampoSiglaNulo(const char *a, const char *b)
@@ -149,7 +148,7 @@ static int comparaCampoSiglaNulo(const char *a, const char *b)
     if (bNulo == 1)
         return -1;
 
-    return strncmp(a, b, 2);  
+    return strncmp(a, b, 2);
 }
 static int comparaRegistroPoPs(const void *pont_a, const void *pont_b)
 {
@@ -179,16 +178,15 @@ static int comparaRegistroPoPs(const void *pont_a, const void *pont_b)
             resultado = comparaCampoStringNulo(regA->nomePais, regB->nomePais);
         }
 
-        //se resultado for diff de 0, ja temos um veredito
-         if (resultado != 0)
+        // se resultado for diff de 0, ja temos um veredito
+        if (resultado != 0)
         {
             return resultado;
         }
     }
 
-    //caso nao, houve empate
+    // caso nao, houve empate
     return 0;
-    
 }
 // realiza o swap sem requisito do tipo
 static void swap(void *a, void *b, size_t tam)
@@ -251,7 +249,29 @@ void quicksort(void *base, int n, size_t tam, FuncaoComparacao cmp)
 void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
 {
     campoOrdenacao campoOrd[n];
+    // leitura dos campos
 
+    for (int i = 0; i < n; i++)
+    {
+        scanf("%d %s", &campoOrd[i].numOrd, campoOrd[i].nomeCampo);
+    }
+
+    // ordenando os criterios
+    for (int i = 1; i < n; i++)
+    {
+        campoOrdenacao chave = campoOrd[i];
+        int j = i - 1;
+
+        while (j >= 0 && campoOrd[j].numOrd > chave.numOrd)
+        {
+            campoOrd[j + 1] = campoOrd[j];
+            j--;
+        }
+        campoOrd[j + 1] = chave;
+    }
+
+    g_campos = campoOrd;
+    g_nCampos = n;
 
     // abertura dos arquivos conforme o tipo
     FILE *arqBIN, *arqNovo;
@@ -259,64 +279,49 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
     if (arqBIN == NULL)
     {
         printf("Falha no processamento do arquivo.\n");
-        fclose(arqBIN);
-        return 1;
+        return;
     }
 
-    // criando o novo arquivo ebinario
-    arquivo_Abertura(&arqNovo, nomeNovoArq, "wb");
-    if(arqNovo == NULL)
-    {
-        printf("Falha no processamento do arquivo.\n");
-        fclose(arqNovo);
-        return 1;
-    }
-
-
-    //leitura dos campos 
-
-    for (int i = 0; i < n; i++)
-    {
-        scanf("%d %s", &campoOrd[i].numOrd, campoOrd[i].nomeCampo);
-    }
-
-    g_campos = campoOrd;
-    g_nCampos = n;
-
-
-    
     if (tipoarq == 1)
     {
         CabecalhoConexao cab1;
-        Ler_Cabecalho1(arqBIN, &cab1);
-        if(cab1.status == '0'){
+        Ler_CabecalhoConexao(arqBIN, &cab1);
+        if (cab1.status == '0')
+        {
             fclose(arqBIN);
-            fclose(arqNovo);
-            printf("Falha no processamento de arquivo.\n");
-            return 1;
+            printf("Falha no processamento do arquivo.\n");
+            return;
+        }
+        // criando o novo arquivo ebinario
+        arquivo_Abertura(&arqNovo, nomeNovoArq, "wb");
+        if (arqNovo == NULL)
+        {
+            printf("Falha no processamento do arquivo.\n");
+            fclose(arqBIN);
+            return;
         }
         int total = cab1.proxRNN;
         int qtd = 0;
         RegistroConexao *reg1 = malloc(total * sizeof(RegistroConexao));
 
-        //carregando os registro na RAM
-        for(int i=0; i< total; i++){
-            RegistroConexao  aux;
+        // carregando os registro na RAM
+        for (int i = 0; i < total; i++)
+        {
+            RegistroConexao aux;
 
-            Ler_registro(arqBIN, &aux);
+            Ler_registroConexao(arqBIN, &aux);
             if (aux.removido == REGISTRO_REMOVIDO)
+            {
                 continue;
-            //os reg validos serao armazenados
+            }
+            // os reg validos serao armazenados
             reg1[qtd] = aux;
             qtd++;
-
         }
-
-        //ordenando o registro
+        // ordenando o registro
         quicksort(reg1, qtd, sizeof(RegistroConexao), comparaRegistroConexao);
 
-
-        //montando o novo cabecalho
+        // montando o novo cabecalho
         CabecalhoConexao novo;
         novo.status = '0';
         novo.topoPilha = -1;
@@ -324,60 +329,71 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
         novo.nroRegRem = 0;
         novo.nroPares = cab1.nroPares;
 
-        //escrita no novo arquivo
-        Escrever_Cabecalho(arqNovo, &novo);
-        for(int i=0; i< qtd; i++){
+        // escrita no novo arquivo
+        Escrever_CabecalhoConexao(arqNovo, &novo);
+        for (int i = 0; i < qtd; i++)
+        {
             reg1[i].removido = '0';
             reg1[i].encadeamento_pilha = -1;
-            Escrever_registro(arqNovo, &reg1[i]);
+            Escrever_registroConexao(arqNovo, &reg1[i]);
         }
 
         novo.status = '1';
         fseek(arqNovo, 0, SEEK_SET);
-        Escrever_Cabecalho(arqNovo, &novo);
+        Escrever_CabecalhoConexao(arqNovo, &novo);
 
         free(reg1);
-
-        
     }
     else
     {
         CabecalhoPoPs cab2;
-        Ler_Cabecalho1(arqBIN, &cab2);
-        if(cab2.status == '0'){
+        Ler_CabecalhoPoPs(arqBIN, &cab2);
+        if (cab2.status == '0')
+        {
             fclose(arqBIN);
-            fclose(arqNovo);
-            printf("Falha no processamento de arquivo.\n");
-            return 1;
+
+            printf("Falha no processamento do arquivo.\n");
+            return;
+        }
+        // criando o novo arquivo ebinario
+        arquivo_Abertura(&arqNovo, nomeNovoArq, "wb");
+        if (arqNovo == NULL)
+        {
+            printf("Falha no processamento do arquivo.\n");
+            fclose(arqBIN);
+            return;
         }
         int capacidade = 16;
         int qtd = 0;
         RegistroPoPs *reg2 = malloc(capacidade * sizeof(RegistroPoPs));
 
         long long offset = TAM_CABECALHO2;
-        //carregando os registro na RAM
-        while(offset < cab2.proxByteOffset){
-            RegistroPoPs  aux;
+        // carregando os registro na RAM
+        while (offset < cab2.proxByteOffset)
+        {
+            RegistroPoPs aux;
             Ler_registroPoPs(arqBIN, &aux);
 
-            offset += 5 + aux.tamanhoRegistro;
+            offset += tamanho_total_registroPoPs(&aux);
 
             if (aux.removido == REGISTRO_REMOVIDO)
+            {
+                
                 continue;
-            
-            if( qtd == capacidade){
+            }
+
+            if (qtd == capacidade)
+            {
                 capacidade *= 2;
                 reg2 = realloc(reg2, capacidade * sizeof(RegistroPoPs));
             }
-            reg2[qtd] = aux;
-           
+            reg2[qtd++] = aux;
         }
 
-        //ordenando o registro
+        // ordenando o registro
         quicksort(reg2, qtd, sizeof(RegistroPoPs), comparaRegistroPoPs);
 
-
-        //montando o novo cabecalho
+        // montando o novo cabecalho
         CabecalhoPoPs novo;
         novo.status = '0';
         novo.topoLista = -1;
@@ -385,46 +401,30 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
         novo.nroPoPs = qtd;
         novo.proxByteOffset = TAM_CABECALHO2;
 
-        //escrita no novo arquivo
-        Escrever_Cabecalho(arqNovo, &novo);
+        // escrita no novo arquivo
+        Escrever_CabecalhoPoPs(arqNovo, &novo);
 
-        for(int i=0; i< qtd; i++){
+        for (int i = 0; i < qtd; i++)
+        {
             reg2[i].removido = '0';
             reg2[i].encadeamento = -1;
-            
-            int tamNomePoPs, tamNomePais;
-            if(reg2[i].nomePoPs != NULL){
-                tamNomePoPs =  (int)strlen(reg2[i].nomePoPs );
-            }
-            else{
-                tamNomePoPs = 0;
-            }
-            if(reg2[i].nomePais != NULL){
-                tamNomePais = (int)strlen(reg2[i].nomePais);
-            }
-            else{
-                tamNomePais = 0;
-            }
+            reg2[i].tamanhoRegistro = calcula_tamanho_registroPoPs(&reg2[i]);
 
-            int qtdConteudo =  14 + (tamNomePoPs+1) + (tamNomePais+1);
-            reg2[i].tamanhoRegistro = qtdConteudo + 5;//campos fixos
-
-            Escrever_registro2(arqNovo, &reg2[i]);
-            novo.proxByteOffset += 5 + qtdConteudo;
+            Escrever_registroPoPs(arqNovo, &reg2[i]);
+            novo.proxByteOffset += tamanho_total_registroPoPs(&reg2[i]);
         }
 
         novo.status = '1';
         fseek(arqNovo, 0, SEEK_SET);
-        Escrever_Cabecalho(arqNovo, &novo);
+        Escrever_CabecalhoPoPs(arqNovo, &novo);
 
-        free(reg2);
         
+        free(reg2);
     }
 
     fclose(arqBIN);
     fclose(arqNovo);
 
-    BinarioNaTela(arqNovo);
-    return ;
-    
+    BinarioNaTela(nomeNovoArq);
+    return;
 }

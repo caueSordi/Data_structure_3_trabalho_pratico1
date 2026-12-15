@@ -20,7 +20,7 @@ void funcao_CREATE_INDEX(char *nomeBin, char *nomeIndice)
     }
 
     CabecalhoPoPs cab;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoPoPs(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -39,7 +39,7 @@ void funcao_CREATE_INDEX(char *nomeBin, char *nomeIndice)
     long long offsetAtual = arquivo_PosicaoAtual(arqBIN);
 
     // extrai dados ativos do arquivo de dados para o array
-    while (Ler_registro(arqBIN, &reg))
+    while (Ler_registroPoPs(arqBIN, &reg))
     {
         if (reg.removido != REGISTRO_REMOVIDO && reg.idPoPs != VALOR_NULO_INT)
         {

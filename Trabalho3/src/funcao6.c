@@ -19,7 +19,7 @@ int funcao_INSERT(char *nomeBin, int quantBusca)
     arquivo_Abertura(&arqBin, nomeBin, "rb+");
 
     CabecalhoConexao cab;
-    if (!Ler_Cabecalho(arqBin, &cab) || cab.status == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoConexao(arqBin, &cab) || cab.status == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBin);
@@ -52,7 +52,7 @@ int funcao_INSERT(char *nomeBin, int quantBusca)
             rrnDestino = cab.topoPilha;
 
             RegistroConexao removidoAntigo;
-            Ler_registro_rrn(arqBin, rrnDestino, &removidoAntigo);
+            Ler_registro_rrnConexao(arqBin, rrnDestino, &removidoAntigo);
             cab.topoPilha = removidoAntigo.encadeamento_pilha; /* desempilha */
 
             cab.nroRegRem--;
@@ -65,14 +65,14 @@ int funcao_INSERT(char *nomeBin, int quantBusca)
             // cab.nroPares++;
         }
 
-        arquivo_posicSeek(arqBin, rrnDestino);
-        Escrever_registro(arqBin, &reg);
+        arquivo_Posiciona(arqBin, rrnDestino);
+        Escrever_registroConexao(arqBin, &reg);
 
         // cab.nroPares++;
     }
 
     fseek(arqBin, 0, SEEK_SET);
-    Escrever_Cabecalho(arqBin, &cab);
+    Escrever_CabecalhoConexao(arqBin, &cab);
 
     fclose(arqBin);
     BinarioNaTela(nomeBin);

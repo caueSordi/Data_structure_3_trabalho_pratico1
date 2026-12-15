@@ -25,7 +25,7 @@ void funcao_READ_ALLPoPs(char *nomeBin)
     }
 
     CabecalhoPoPs cab;
-    if (!Ler_Cabecalho(arqBIN, &cab))
+    if (!Ler_CabecalhoPoPs(arqBIN, &cab))
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN); // novo: faltava fechar o arquivo
@@ -46,12 +46,12 @@ void funcao_READ_ALLPoPs(char *nomeBin)
     RegistroPoPs reg;
     int encontrado = 0;
 
-    while (Ler_registro(arqBIN, &reg))
+    while (Ler_registroPoPs(arqBIN, &reg))
     { // alterado: Ler_registro agora le registro variavel e pula para o proximo
         if (reg.removido == REGISTRO_REMOVIDO)
             continue;
 
-        Imprimir_registro(&reg);
+        Imprimir_registroPoPs(&reg);
         encontrado = 1;
     }
     // Fim da leitura dos registros

@@ -40,8 +40,8 @@ void funcao_CREATEPoPs(char *nomeCSV, char *nomeBin)
     }
 
     // escrita do cabecalho 1
-    Inicializa_cabecalho(&cabecalho); // alterado: o cabecalho usa a struct, tem 25 bytes, status 0 e lista vazia
-    Escrever_Cabecalho(arqBIN, &cabecalho);
+    Inicializa_cabecalhoPoPs(&cabecalho); // alterado: o cabecalho usa a struct, tem 25 bytes, status 0 e lista vazia
+    Escrever_CabecalhoPoPs(arqBIN, &cabecalho);
 
     // leitura do arquivo
 
@@ -54,17 +54,17 @@ void funcao_CREATEPoPs(char *nomeCSV, char *nomeBin)
     { // alterado: preenche o Registro direto, sem as variaveis soltas
 
         // escrita no binario
-        registro.tamanhoRegistro = calcula_tamanho_registro(&registro); // novo: registro de tamanho variavel
-        Escrever_registro(arqBIN, &registro);
+        registro.tamanhoRegistro = calcula_tamanho_registroPoPs(&registro); // novo: registro de tamanho variavel
+        Escrever_registroPoPs(arqBIN, &registro);
         // apagado: as escritas de removido, encadeamento_pilha, idPoPs, idPoPsConectado, velocidade e unidade
 
-        cabecalho.proxByteOffset += tamanho_total_registro(&registro);
+        cabecalho.proxByteOffset += tamanho_total_registroPoPs(&registro);
         cabecalho.nroPoPs++;
     }
 
     cabecalho.status = STATUS_CONSISTENTE;
     arquivo_inicio(arqBIN);
-    Escrever_Cabecalho(arqBIN, &cabecalho);
+    Escrever_CabecalhoPoPs(arqBIN, &cabecalho);
     // apagado: arquivo_inicio e a escrita campo a campo do cabecalho antigo
 
     arquivo_Close(&arqCSV);

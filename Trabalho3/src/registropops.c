@@ -1,11 +1,11 @@
 #include <string.h>
 #include <stdlib.h>
 
-#include "registropops.h"
+
 #include "arquivos.h"
 #include "busca.h"
 
-void Inicializa_registro(RegistroPoPs *reg)
+void Inicializa_registroPoPs(RegistroPoPs *reg)
 {
     reg->removido = REGISTRO_NAO_REMOVIDO;
     reg->encadeamento = LISTA_VAZIA;     // alterado: era encadeamento_pilha = -1 @
@@ -19,10 +19,10 @@ void Inicializa_registro(RegistroPoPs *reg)
     // apagado: velocidade e unidade_medida @
 }
 
-int Ler_registro(FILE *arquivo, RegistroPoPs *reg)
+int Ler_registroPoPs(FILE *arquivo, RegistroPoPs *reg)
 {
     long inicio = ftell(arquivo); // novo: guarda onde o registro comeca @
-    Inicializa_registro(reg);     // novo: limpa o registro antes de ler @
+    Inicializa_registroPoPs(reg);     // novo: limpa o registro antes de ler @
 
     if (fread(&reg->removido, sizeof(char), 1, arquivo) != 1)
         return 0;
@@ -65,16 +65,16 @@ int Ler_registro(FILE *arquivo, RegistroPoPs *reg)
 
 // apagado: Ler_registro_rrn, no TP2 nao existe RRN @
 // novo: vai ate o byte offset e le o registro @
-int Ler_registro_offset(FILE *arquivo, long long offset, RegistroPoPs *reg)
+int Ler_registro_offsetPoPs(FILE *arquivo, long long offset, RegistroPoPs *reg)
 {
     if (fseek(arquivo, (long)offset, SEEK_SET) != 0)
         return 0;
-    return Ler_registro(arquivo, reg);
+    return Ler_registroPoPs(arquivo, reg);
 }
 
-int Escrever_registro2(FILE *arquivo, const RegistroPoPs *reg) // alterado: agora retorna int e reg e const @
+int Escrever_registroPoPs(FILE *arquivo, const RegistroPoPs *reg) // alterado: agora retorna int e reg e const @
 {
-    int usado = calcula_tamanho_registro(reg); // novo: bytes usados pelos dados @
+    int usado = calcula_tamanho_registroPoPs(reg); // novo: bytes usados pelos dados @
     char delimitador = DELIMITADOR;            // novo @
 
     if (usado > reg->tamanhoRegistro)
@@ -96,7 +96,7 @@ int Escrever_registro2(FILE *arquivo, const RegistroPoPs *reg) // alterado: agor
     arquivo_EscreveLixo(arquivo, reg->tamanhoRegistro - usado); // novo: completa a sobra com '$' @
     return 1;                                                   // novo @
 }
-void Imprimir_registro(const RegistroPoPs *reg)
+void Imprimir_registroPoPs(const RegistroPoPs *reg)
 {
     if (reg->removido == REGISTRO_REMOVIDO)
         return; /* nunca imprime removidos */
@@ -134,13 +134,13 @@ static int string_igual(const char *campo, const char *valor)
     return !strcmp(campo, valor);
 }
 
-int registro_SatisfazCriterio(const RegistroPoPs *reg, char nomeCampo[][TAM_NOME_CAMPO], char valorCampo[][TAM_MAX_STRING], int quantCampos)
+int registro_SatisfazCriterioPoPs(const RegistroPoPs *reg, char nomeCampo[][TAM_NOME_CAMPO], char valorCampo[][TAM_MAX_STRING], int quantCampos)
 { // alterado: reg const e valorCampo maior, pois agora ha strings @
     for (int i = 0; i < quantCampos; i++)
     {
         if (!strcmp(nomeCampo[i], "idPoPs"))
         {
-            int valor = campoIntCMP(valorCampo[i]);
+            int valor = campoIntCMPPoPs(valorCampo[i]);
             if (reg->idPoPs != valor) // alterado: era IDPoPs @
                 return 0;
         }
@@ -175,7 +175,7 @@ int registro_SatisfazCriterio(const RegistroPoPs *reg, char nomeCampo[][TAM_NOME
     return 1; // passou por todos e nao achou
 }
 
-int campoIntCMP(const char *valorTexto)
+int campoIntCMPPoPs(const char *valorTexto)
 { // alterado: parametro const @
     if (!strcmp(valorTexto, "NULO"))
     {
@@ -188,7 +188,7 @@ int campoIntCMP(const char *valorTexto)
 // apagado: campoCharCMP, nao existe mais campo char @
 
 // novo: cabecalho, inicializa com lista vazia e proxByteOffset logo depois do cabecalho @
-void Inicializa_cabecalho(CabecalhoPoPs *cab)
+void Inicializa_cabecalhoPoPs(CabecalhoPoPs *cab)
 {
     cab->status = STATUS_INCONSISTENTE;
     cab->topoLista = LISTA_VAZIA;
@@ -198,7 +198,7 @@ void Inicializa_cabecalho(CabecalhoPoPs *cab)
 }
 
 // novo: le o cabecalho do inicio do arquivo, retorna 1 se leu tudo @
-int Ler_Cabecalho(FILE *arquivo, CabecalhoPoPs *cab)
+int Ler_CabecalhoPoPs(FILE *arquivo, CabecalhoPoPs *cab)
 {
     arquivo_inicio(arquivo);
     if (fread(&cab->status, sizeof(char), 1, arquivo) != 1)
@@ -215,7 +215,7 @@ int Ler_Cabecalho(FILE *arquivo, CabecalhoPoPs *cab)
 }
 
 // novo: escreve o cabecalho no inicio do arquivo, campo a campo @
-void Escrever_Cabecalho2(FILE *arquivo, const CabecalhoPoPs *cab)
+void Escrever_CabecalhoPoPs(FILE *arquivo, const CabecalhoPoPs *cab)
 {
     arquivo_inicio(arquivo);
     fwrite(&cab->status, sizeof(char), 1, arquivo);
@@ -226,13 +226,13 @@ void Escrever_Cabecalho2(FILE *arquivo, const CabecalhoPoPs *cab)
 }
 
 // novo: tamanhoRegistro de um registro sem sobra, campos fixos + nomePoPs e nomePais com o '|' @
-int calcula_tamanho_registro(const RegistroPoPs *reg)
+int calcula_tamanho_registroPoPs(const RegistroPoPs *reg)
 {
     return BYTES_FIXOS_REGISTRO + (int)strlen(reg->nomePoPs) + 1 + (int)strlen(reg->nomePais) + 1;
 }
 
 // novo: bytes que o registro ocupa no arquivo @
-int tamanho_total_registro(const RegistroPoPs *reg)
+int tamanho_total_registroPoPs(const RegistroPoPs *reg)
 {
     return reg->tamanhoRegistro;
 }

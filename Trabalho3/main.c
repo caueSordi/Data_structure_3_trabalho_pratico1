@@ -86,7 +86,7 @@ int main()
         break;
 
     case 15:
-        scanf("%s %d %s %d %d", nomeBin, &tipoarq, novoarq, &n);
+        scanf("%s %d %s %d", nomeBin, &tipoarq, novoarq, &n);
         funcao_ORDERBY(nomeBin, tipoarq, novoarq, n);
     }
 

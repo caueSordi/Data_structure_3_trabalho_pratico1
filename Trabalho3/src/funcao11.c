@@ -10,7 +10,7 @@
 
 
 // case 11 implementada com busca indexada e sequencial
-void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas)
+void funcao_READVALUEPoPs(char *nomeBin, char *nomeIndice, int nBuscas)
 {
     FILE *arqBIN = fopen(nomeBin, "rb");
     FILE *arqIND = fopen(nomeIndice, "rb");
@@ -26,7 +26,7 @@ void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas)
     }
 
     CabecalhoPoPs cab;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoPoPs(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -93,12 +93,12 @@ void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas)
             if (offset != -1)
             {
                 RegistroPoPs reg;
-                if (Ler_registro_offset(arqBIN, offset, &reg))
+                if (Ler_registro_offsetPoPs(arqBIN, offset, &reg))
                 {
                     // testa se atende a TODOS os outros criterios
-                    if (Registro_satisfaz(&reg, criterios, m))
+                    if (Registro_satisfazPoPs(&reg, criterios, m))
                     {
-                        Imprimir_registro(&reg);
+                        Imprimir_registroPoPs(&reg);
                         encontrado = 1;
                     }
                 }
@@ -109,11 +109,11 @@ void funcao_READVALUE(char *nomeBin, char *nomeIndice, int nBuscas)
             // fallback para a busca sequencial varrendo o arquivo inteiro
             arquivo_PosCabecalho(arqBIN);
             RegistroPoPs reg;
-            while (Ler_registro(arqBIN, &reg))
+            while (Ler_registroPoPs(arqBIN, &reg))
             {
-                if (Registro_satisfaz(&reg, criterios, m))
+                if (Registro_satisfazPoPs(&reg, criterios, m))
                 {
-                    Imprimir_registro(&reg);
+                    Imprimir_registroPoPs(&reg);
                     encontrado = 1;
                 }
             }

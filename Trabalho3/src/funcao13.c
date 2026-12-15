@@ -41,7 +41,7 @@ void insere_chaveIdx(RegistroIndice **Idx, int *qtdIdx, int id, long long offset
 int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, RegistroPoPs *regNovo, RegistroIndice **Idxs, int *qtdIdx)
 {
     RegistroPoPs regTopo;
-    int tamNovo = calcula_tamanho_registro(regNovo);
+    int tamNovo = calcula_tamanho_registroPoPs(regNovo);
     int tamTopo = 0;
     long long prox = LISTA_VAZIA;
     long long offsetTopo = cab->topoLista;
@@ -50,7 +50,7 @@ int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, RegistroPoPs *re
     // se existe removido, le o topo para saber seu tamanho e o proximo da lista
     if (offsetTopo != LISTA_VAZIA)
     {
-        if (!Ler_registro_offset(arqBIN, offsetTopo, &regTopo))
+        if (!Ler_registro_offsetPoPs(arqBIN, offsetTopo, &regTopo))
         {
             printf("Falha no processamento do arquivo.\n");
             return 0;
@@ -71,7 +71,7 @@ int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, RegistroPoPs *re
         regNovo->tamanhoRegistro = tamNovo;
 
         arquivo_Posiciona(arqBIN, offsetInsert);
-        Escrever_registro(arqBIN, regNovo);
+        Escrever_registroPoPs(arqBIN, regNovo);
 
         cab->proxByteOffset += tamNovo;
         cab->nroPoPs++;
@@ -83,7 +83,7 @@ int insere_registro_worst_fit(FILE *arqBIN, CabecalhoPoPs *cab, RegistroPoPs *re
         regNovo->tamanhoRegistro = tamTopo;
 
         arquivo_Posiciona(arqBIN, offsetInsert);
-        Escrever_registro(arqBIN, regNovo);
+        Escrever_registroPoPs(arqBIN, regNovo);
 
         // o topo da lista passa a ser o proximo removido
         cab->topoLista = prox;
@@ -124,7 +124,7 @@ void funcao_INSERTPoPs(char *nomeBin, char *nomeIdx, int n)
 
     CabecalhoPoPs cab;
     char statusIdx;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE || !arquivo_LeChar(arqIdx, &statusIdx) || statusIdx == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoPoPs(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE || !arquivo_LeChar(arqIdx, &statusIdx) || statusIdx == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -154,7 +154,7 @@ void funcao_INSERTPoPs(char *nomeBin, char *nomeIdx, int n)
     // marca arquivo como inconsistente durante a modificacao
     cab.status = STATUS_INCONSISTENTE;
     arquivo_inicio(arqBIN);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoPoPs(arqBIN, &cab);
 
     arquivo_inicio(arqIdx);
     arquivo_EscreveChar(arqIdx, STATUS_INCONSISTENTE);
@@ -175,7 +175,7 @@ void funcao_INSERTPoPs(char *nomeBin, char *nomeIdx, int n)
 
         // nova estrturua de reg
         // monta o registro com os dados lidos (campo vazio vira nulo)
-        Inicializa_registro(&reg_aux);
+        Inicializa_registroPoPs(&reg_aux);
         reg_aux.idPoPs = id;
         strcpy(reg_aux.nomePoPs, nome);
         strcpy(reg_aux.nomePais, pais);
@@ -186,7 +186,7 @@ void funcao_INSERTPoPs(char *nomeBin, char *nomeIdx, int n)
             reg_aux.siglaPais[1] = (sigla[1] != '\0') ? sigla[1] : VALOR_NULO_CHAR;
         }
 
-        tamNovo = calcula_tamanho_registro(&reg_aux);
+        tamNovo = calcula_tamanho_registroPoPs(&reg_aux);
         offsetTopo = cab.topoLista;
 
         // a escolha do espaco (fim do arquivo ou removido) e feita pela funcao auxiliar
@@ -197,7 +197,7 @@ void funcao_INSERTPoPs(char *nomeBin, char *nomeIdx, int n)
     // voltando a consistencia
     cab.status = STATUS_CONSISTENTE;
     arquivo_inicio(arqBIN);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoPoPs(arqBIN, &cab);
     fclose(arqBIN);
 
     // regrava o indice inteiro, ja atualizado e ordenado

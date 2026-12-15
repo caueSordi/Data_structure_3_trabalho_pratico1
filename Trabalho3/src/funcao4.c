@@ -25,7 +25,7 @@ int funcao_SELECT_RRN(char *nomeBin, int RRN)
     }
 
     CabecalhoConexao cab;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoConexao(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -40,7 +40,7 @@ int funcao_SELECT_RRN(char *nomeBin, int RRN)
     }
 
     RegistroConexao reg;
-    if (!Ler_registro_rrn(arqBIN, RRN, &reg))
+    if (!Ler_registro_rrnConexao(arqBIN, RRN, &reg))
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -54,7 +54,7 @@ int funcao_SELECT_RRN(char *nomeBin, int RRN)
         return 0;
     }
 
-    Imprimir_registro(&reg);
+    Imprimir_registroConexao(&reg);
     fclose(arqBIN);
     return 0;
 }

@@ -48,8 +48,6 @@ int arquivo_LeLongLong(FILE *arq, long long *valor);
 // le ate o '|' (consumido e nao copiado), trunca se passar de tamMax @
 int arquivo_LeStringAteDelim(FILE *arq, char *dest, int tamMax);
 
-// csv @
-typedef struct registro RegistroPoPs;
 // le a proxima linha do CSV e preenche o registro, retorna 0 no fim do arquivo @
 // colunas assumidas: idPoPs,nomePoPs,nomePais,siglaPais, confira no seu .csv @
 int csv_LeLinha(FILE *arqCSV, RegistroPoPs *reg);

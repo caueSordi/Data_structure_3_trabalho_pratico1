@@ -19,7 +19,7 @@ void atualiza_registro(Criterio *dados, int nDados, RegistroPoPs *reg)
     {
         if (strcmp(dados[i].nomeCampo, "idPoPs") == 0)
         {
-            reg->idPoPs = campoIntCMP(dados[i].valor);
+            reg->idPoPs = campoIntCMPPoPs(dados[i].valor);
         }
         if (strcmp(dados[i].nomeCampo, "nomePoPs") == 0)
         {
@@ -70,7 +70,7 @@ void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
 
     CabecalhoPoPs cab;
     char statusIdx;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE || !arquivo_LeChar(arqIdx, &statusIdx) || statusIdx == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoPoPs(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE || !arquivo_LeChar(arqIdx, &statusIdx) || statusIdx == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -100,7 +100,7 @@ void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
     // marca arquivo como inconsistente durante a modificacao
     cab.status = STATUS_INCONSISTENTE;
     arquivo_inicio(arqBIN);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoPoPs(arqBIN, &cab);
 
     arquivo_inicio(arqIdx);
     arquivo_EscreveChar(arqIdx, STATUS_INCONSISTENTE);
@@ -138,7 +138,7 @@ void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
             long long posReg = posicao;
             RegistroPoPs regAntigo;
             arquivo_Posiciona(arqBIN, posReg);
-            if (!Ler_registro(arqBIN, &regAntigo))
+            if (!Ler_registroPoPs(arqBIN, &regAntigo))
                 break;
 
             // o proximo registro comeca logo apos o tamanho total deste
@@ -146,7 +146,7 @@ void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
 
             if (regAntigo.removido == REGISTRO_REMOVIDO)
                 continue;
-            if (!Registro_satisfaz(&regAntigo, Buscas, nBuscas))
+            if (!Registro_satisfazPoPs(&regAntigo, Buscas, nBuscas))
                 continue;
 
             // copia o registro e aplica as alteracoes na copia
@@ -154,7 +154,7 @@ void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
             atualiza_registro(Updates, nUpdates, &regNovo);
 
             int tamAntigo = regAntigo.tamanhoRegistro;
-            int tamNovo = calcula_tamanho_registro(&regNovo);
+            int tamNovo = calcula_tamanho_registroPoPs(&regNovo);
 
             if (tamNovo <= tamAntigo)
             {
@@ -165,7 +165,7 @@ void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
                 regNovo.encadeamento = LISTA_VAZIA;
 
                 arquivo_Posiciona(arqBIN, posReg);
-                Escrever_registro(arqBIN, &regNovo);
+                Escrever_registroPoPs(arqBIN, &regNovo);
 
                 // verificação da chave nova
                 // se o id mudou: tira a chave antiga do indice e poe a nova (mesmo offset)
@@ -195,7 +195,7 @@ void funcao_UPDATEPoPs(char *nomeBin, char *nomeIdx, int n)
     // voltando a consistencia
     cab.status = STATUS_CONSISTENTE;
     arquivo_inicio(arqBIN);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoPoPs(arqBIN, &cab);
     fclose(arqBIN);
 
     // regrava o indice inteiro, ja atualizado e ordenado

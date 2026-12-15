@@ -23,7 +23,7 @@ int funcao_DELETE(char *nomeBin)
     }
 
     CabecalhoConexao cab;
-    if (!Ler_Cabecalho(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
+    if (!Ler_CabecalhoConexao(arqBIN, &cab) || cab.status == STATUS_INCONSISTENTE)
     {
         printf("Falha no processamento do arquivo.\n");
         fclose(arqBIN);
@@ -34,7 +34,7 @@ int funcao_DELETE(char *nomeBin)
     cab.status = '0';
     arquivo_PosCabecalho(arqBIN);
     fseek(arqBIN, 0, SEEK_SET);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoConexao(arqBIN, &cab);
 
     // Leitura das buscas
     for (int i = 0; i < n; i++)
@@ -65,7 +65,7 @@ int funcao_DELETE(char *nomeBin)
             RegistroConexao reg;
 
             // Ler_registro normal (sequencial) funciona perfeitamente!
-            if (!Ler_registro(arqBIN, &reg))
+            if (!Ler_registroConexao(arqBIN, &reg))
                 break;
 
             if (reg.removido == REGISTRO_REMOVIDO)
@@ -115,7 +115,7 @@ int funcao_DELETE(char *nomeBin)
 
             // Retorna o ponteiro para reescrever SOMENTE este registro
             fseek(arqBIN, pos_atual, SEEK_SET);
-            Escrever_registro(arqBIN, &reg);
+            Escrever_registroConexao(arqBIN, &reg);
 
             rrn++;
         }
@@ -124,7 +124,7 @@ int funcao_DELETE(char *nomeBin)
     // finalizou remocoes: arquivo volta a ficar consistente
     cab.status = '1';
     fseek(arqBIN, 0, SEEK_SET);
-    Escrever_Cabecalho(arqBIN, &cab);
+    Escrever_CabecalhoConexao(arqBIN, &cab);
 
     fclose(arqBIN);
     BinarioNaTela(nomeBin);

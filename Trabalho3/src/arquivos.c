@@ -137,7 +137,7 @@ int csv_LeLinha(FILE *arqCSV, RegistroPoPs *reg)
         linha[strcspn(linha, "\r\n")] = '\0';
     } while (linha[0] == '\0');
 
-    Inicializa_registro(reg);
+    Inicializa_registroPoPs(reg);
 
     // separa as colunas sem usar strtok, para nao perder as vazias @
     char *campos[NUM_COLUNAS_CSV];
@@ -220,3 +220,4 @@ int csv_LeLinhaConexao(FILE *arqCSV, int *idPoPs, int *idPoPsConectado, int *vel
     }
     return 1;
 }
+

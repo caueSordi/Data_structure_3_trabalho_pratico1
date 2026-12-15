@@ -9,7 +9,7 @@
 #define TAMANHO_ID_POPS_CONECTADO   4
 #define TAMANHO_VELOCIDADE 4
 #define TAMANHO_UNIDADE_MEDIDA 1
-
+#define TAMANHO_CABECALHOCONEXAO 17
 #define TAMANHO_REGISTRO (TAMANHO_REMOVIDO + TAMANHO_ENCADEAMENTO + TAMANHO_ID_POPS + TAMANHO_ID_POPS_CONECTADO + TAMANHO_VELOCIDADE + TAMANHO_UNIDADE_MEDIDA)
 
 #define REGISTRO_NAO_REMOVIDO '0'
@@ -32,7 +32,7 @@ typedef struct {
 
 //struct do registro
 
-typedef struct 
+typedef struct registroConexao
 {
     char removido;
     char unidade_medida;
@@ -43,28 +43,28 @@ typedef struct
 
 } RegistroConexao ; 
 
-void inicializar_registro(RegistroConexao *reg);
+void inicializar_registroConexao(RegistroConexao *reg);
  //coloca o registro em um estado vazio conhecido antes de inserir dados
 
-int Ler_registro(FILE *arquivo, RegistroConexao *reg); 
+int Ler_registroConexao(FILE *arquivo, RegistroConexao *reg); 
 
-int Ler_registro_rrn(FILE *arquivo, int rrn, RegistroConexao *reg);
+int Ler_registro_rrnConexao(FILE *arquivo, int rrn, RegistroConexao *reg);
 
 //le um registro do arquivo, por campo e retorna 1 se leu ou 0 se deu erro ou EOF
 
-void Escrever_registro(FILE *arquivo, RegistroConexao *reg);
+void Escrever_registroConexao(FILE *arquivo, RegistroConexao *reg);
 //escreve um registro no arquivo com todos os campos em ordem
 
-void Imprimir_registro(const RegistroConexao *reg);
+void Imprimir_registroConexao(const RegistroConexao *reg);
 
-int registro_SatisfazCriterio(RegistroConexao *reg, char nomeCampo[][20], char valorCampo[][20], int quantCampos);
+int registro_SatisfazCriterioConexao(RegistroConexao *reg, char nomeCampo[][20], char valorCampo[][20], int quantCampos);
 
-int campoIntCMP(char *valorTexto);
+int campoIntCMPConexao(char *valorTexto);
 
-char campoCharCMP(char *valorTexto);
+char campoCharCMPConexao(char *valorTexto);
 
-int Ler_Cabecalho1(FILE *arquivo, CabecalhoConexao *cab);
+int Ler_CabecalhoConexao(FILE *arquivo, CabecalhoConexao *cab);
 
-
+void Escrever_CabecalhoConexao(FILE *arquivo, const CabecalhoConexao *cab);
 
 #endif
