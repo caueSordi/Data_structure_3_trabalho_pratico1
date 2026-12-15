@@ -10,6 +10,15 @@
 #include "ordenacao.h"
 
 
+static char *duplicarStringOrder(const char *str)
+{
+    if (str == NULL)
+        return NULL;
+    char *copia = malloc(strlen(str) + 1);
+    if (copia != NULL)
+        strcpy(copia, str);
+    return copia;
+}
 
 void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
 {
@@ -131,6 +140,7 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
         RegistroPoPs *reg2 = malloc(capacidade * sizeof(RegistroPoPs));
 
         long long offset = TAM_CABECALHO2;
+        
         // carregando os registro na RAM
         while (offset < cab2.proxByteOffset)
         {

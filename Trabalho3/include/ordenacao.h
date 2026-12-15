@@ -2,7 +2,7 @@
 #define ORDENACAO_H
 
 #define TAM_CABECALHO1 17
-#define TAM_CABECALHO2 20
+#define TAM_CABECALHO2 25
 
 typedef struct
 {
