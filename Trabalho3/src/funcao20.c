@@ -1,4 +1,3 @@
-```c
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -112,4 +111,3 @@ void funcao_CAMINHO(char *nomeBin, char *campo1, char *nomeBin2, char *campo2, i
     free(visitado);
     grafo_Liberar(g);
 }
-```

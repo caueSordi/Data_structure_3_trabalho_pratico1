@@ -9,7 +9,7 @@
 #include "funcoes.h"
 #include "ordenacao.h"
 
-
+//funcao que lida melhor com a duplicacao da srting
 static char *duplicarStringOrder(const char *str)
 {
     if (str == NULL)
@@ -30,7 +30,7 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
         scanf("%d %s", &campoOrd[i].numOrd, campoOrd[i].nomeCampo);
     }
 
-    // ordenando os criterios
+    // ordenando os criterios conforme a ordem de entrada
     for (int i = 1; i < n; i++)
     {
         campoOrdenacao chave = campoOrd[i];
@@ -44,7 +44,9 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
         campoOrd[j + 1] = chave;
     }
 
+    //deixa como global pra funcoes de ordenação
     ordenacao_DefineCampos(campoOrd, n);
+
     // abertura dos arquivos conforme o tipo
     FILE *arqBIN, *arqNovo;
     arquivo_Abertura(&arqBIN, nomeBin1, "rb");
@@ -58,7 +60,7 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
     {
         CabecalhoConexao cab1;
         Ler_CabecalhoConexao(arqBIN, &cab1);
-        if (cab1.status == '0')
+        if (cab1.status == '0') //verificação se o arquivo é integro
         {
             fclose(arqBIN);
             printf("Falha no processamento do arquivo.\n");
@@ -72,6 +74,7 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
             fclose(arqBIN);
             return;
         }
+
         int total = cab1.proxRNN;
         int qtd = 0;
         RegistroConexao *reg1 = malloc(total * sizeof(RegistroConexao));
@@ -87,9 +90,10 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
                 continue;
             }
             // os reg validos serao armazenados
-            reg1[qtd] = aux;
-            qtd++;
+            reg1[qtd++] = aux;
+            
         }
+
         // ordenando o registro
         quicksort(reg1, qtd, sizeof(RegistroConexao), comparaRegistroConexao);
 
@@ -110,20 +114,21 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
             Escrever_registroConexao(arqNovo, &reg1[i]);
         }
 
+        //escreveno o cabecalho integro
         novo.status = '1';
         fseek(arqNovo, 0, SEEK_SET);
         Escrever_CabecalhoConexao(arqNovo, &novo);
 
+        //libera a memoria
         free(reg1);
     }
     else
     {
         CabecalhoPoPs cab2;
         Ler_CabecalhoPoPs(arqBIN, &cab2);
-        if (cab2.status == '0')
+        if (cab2.status == '0') //verificação de integridade
         {
             fclose(arqBIN);
-
             printf("Falha no processamento do arquivo.\n");
             return;
         }
@@ -135,10 +140,10 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
             fclose(arqBIN);
             return;
         }
+
         int capacidade = 16;
         int qtd = 0;
         RegistroPoPs *reg2 = malloc(capacidade * sizeof(RegistroPoPs));
-
         long long offset = TAM_CABECALHO2;
         
         // carregando os registro na RAM
@@ -149,21 +154,17 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
 
             offset += tamanho_total_registroPoPs(&aux);
 
-            if (aux.removido == REGISTRO_REMOVIDO)
-            {
-                
-                continue;
-            }
-
+            if (aux.removido == REGISTRO_REMOVIDO) continue;
+            
             if (qtd == capacidade)
             {
                 capacidade *= 2;
-                reg2 = realloc(reg2, capacidade * sizeof(RegistroPoPs));
+                reg2 = realloc(reg2, capacidade * sizeof(RegistroPoPs)); 
             }
             reg2[qtd++] = aux;
         }
 
-        // ordenando o registro
+        // ordenando o registro PoPs
         quicksort(reg2, qtd, sizeof(RegistroPoPs), comparaRegistroPoPs);
 
         // montando o novo cabecalho
@@ -187,17 +188,20 @@ void funcao_ORDERBY(char *nomeBin1, int tipoarq, char *nomeNovoArq, int n)
             novo.proxByteOffset += tamanho_total_registroPoPs(&reg2[i]);
         }
 
+        //escrevendo que o arquivo é integro
         novo.status = '1';
         fseek(arqNovo, 0, SEEK_SET);
         Escrever_CabecalhoPoPs(arqNovo, &novo);
 
-        
+        //liberando a memoria utilizada
         free(reg2);
     }
 
+    //fechamento do arquivo
     fclose(arqBIN);
     fclose(arqNovo);
 
+    //impressao do tamanho na tela
     BinarioNaTela(nomeNovoArq);
     return;
 }

@@ -5,6 +5,7 @@
 #include "arquivos.h"
 #include "ordenacao.h"
 
+// aplicando busca binária utilzaindo o tipo ded ado vertice
 static int buscaBinariaVertice(const Vertice *vertices, int n, int idBuscado)
 {
     int esq = 0, dir = n - 1;
@@ -31,6 +32,7 @@ int grafo_BuscaVertice(const Grafo *g, int idBuscado)
     return buscaBinariaVertice(g->vertices, g->numVertices, idBuscado);
 }
 
+//percorre a aresta e insere ordenado
 static void inserirArestaOrdenada(Vertice *v, int idDestino, double velocidadeGbps)
 {
     Aresta *atual = v->inicio;
@@ -64,18 +66,18 @@ static char *duplicarString(const char *str)
 {
     if (str == NULL)
         return NULL;
-    char *copia = malloc(strlen(str) + 1);
+    char *copia = malloc(strlen(str) + 1); //aloca corretamente, sem deixar lixo passar
     if (copia != NULL)
         strcpy(copia, str);
     return copia;
 }
 
-
+//criacao do grafo
 Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
 {
-    FILE *arquivo1 = NULL, *arquivo2 = NULL;
+    FILE *arquivo1, *arquivo2;
 
-    // 1. Abertura e validação do arquivo 1 (PoPs)
+    //validação do arquivo 1 (PoPs)
     arquivo_Abertura(&arquivo1, (char *)nomeBinPoPs, "rb");
     if (arquivo1 == NULL)
     {
@@ -91,7 +93,7 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
         return NULL;
     }
 
-    // 2. Abertura e validação do arquivo 2 (Conexões)
+    //validação do arquivo 2 (Conexões)
     arquivo_Abertura(&arquivo2, (char *)nomeBinConexao, "rb");
     if (arquivo2 == NULL)
     {
@@ -109,7 +111,7 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
         return NULL;
     }
 
-    // 3. Carrega todos os registros ativos de PoPs até o fim físico do arquivo
+    //carregando registros  PoPs até o fim físico do arquivo
     int cap1 = 16, qtd1 = 0;
     RegistroPoPs *reg1 = malloc(cap1 * sizeof(RegistroPoPs));
 
@@ -133,7 +135,7 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
         reg1[qtd1++] = aux;
     }
 
-    // 4. Carrega todos os registros ativos de Conexão
+    //carrega todos os registros ativos de Conexão
     int total2 = cab2.proxRNN;
     int qtd2 = 0;
     RegistroConexao *reg2 = malloc(total2 * sizeof(RegistroConexao));
@@ -149,10 +151,11 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
         reg2[qtd2++] = aux2;
     }
 
+    //fechamento dos arquivos
     fclose(arquivo1);
     fclose(arquivo2);
 
-    // 5. Ordena usando ordenacao.c
+    //ordenacao 
     campoOrdenacao critPoPs;
     strcpy(critPoPs.nomeCampo, "idPoPs");
     critPoPs.numOrd = 1;
@@ -164,16 +167,19 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
     critCon[0].numOrd = 1;
     strcpy(critCon[1].nomeCampo, "idPoPsConectado");
     critCon[1].numOrd = 2;
+
+    //define os parametros globais e aplica o quicksort
     ordenacao_DefineCampos(critCon, 2);
     quicksort(reg2, qtd2, sizeof(RegistroConexao), comparaRegistroConexao);
 
-    // 6. Cria o vetor de vértices (ordenado por idPoPs)
+    //criacao do vetor de vértices (ordenado por idPoPs)
     Grafo *g = malloc(sizeof(Grafo));
     g->numVertices = qtd1;
     g->vertices = malloc(qtd1 * sizeof(Vertice));
 
     for (int i = 0; i < qtd1; i++)
-    {
+    {   
+        //copia os dados 
         g->vertices[i].idPoPs = reg1[i].idPoPs;
         g->vertices[i].nomePoPs = duplicarString(reg1[i].nomePoPs);
         g->vertices[i].nomePais = duplicarString(reg1[i].nomePais);
@@ -182,7 +188,7 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
         g->vertices[i].inicio = NULL;
     }
 
-    // 7. Insere as arestas não direcionadas (bidirecionais)
+    //insere as arestas não direcionadas (bidirecionais)
     for (int i = 0; i < qtd2; i++)
     {
         if (reg2[i].velocidade == -1)
@@ -197,6 +203,7 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
         int idA = reg2[i].IDPoPs;
         int idB = reg2[i].IDPoPs_Conectado;
 
+        //aplicacao da busca binaria
         int idxA = buscaBinariaVertice(g->vertices, g->numVertices, idA);
         int idxB = buscaBinariaVertice(g->vertices, g->numVertices, idB);
 
@@ -207,12 +214,14 @@ Grafo *grafo_Criar(const char *nomeBinPoPs, const char *nomeBinConexao)
         }
     }
 
+    //libera a memoria
     free(reg1);
     free(reg2);
 
     return g;
 }
 
+//imprime os dados conforme o solicitado
 void grafo_Imprimir(const Grafo *g)
 {
     if (g == NULL)
@@ -253,6 +262,7 @@ void grafo_Imprimir(const Grafo *g)
     }
 }
 
+//funcao que libera a memoria tuilizada na estrutura grafo
 void grafo_Liberar(Grafo *g)
 {
     if (g == NULL)

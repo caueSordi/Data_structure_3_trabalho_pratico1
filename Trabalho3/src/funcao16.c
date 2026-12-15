@@ -8,10 +8,10 @@
 #include "busca.h"
 #include "funcoes.h"
 
-
 void funcao_JOIN(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
 {
     FILE *arquivo1, *arquivo2;
+
     // Abertura dos arquivos 1 e 2
     arquivo_Abertura(&arquivo1, nomeBin, "rb");
     if (arquivo1 == NULL)
@@ -56,12 +56,11 @@ void funcao_JOIN(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
     {
         RegistroPoPs aux = {0};
         Ler_registroPoPs(arquivo1, &aux);
-        offset +=  aux.tamanhoRegistro;
+        offset += aux.tamanhoRegistro;
 
         if (aux.removido == REGISTRO_REMOVIDO)
-        {
             continue;
-        }
+
         // duplica a capacidade
         if (qtd1 == cap1)
         {
@@ -89,8 +88,10 @@ void funcao_JOIN(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
         reg2[qtd2++] = aux2;
     }
 
+    // fechamento dos arquivos
     fclose(arquivo1);
     fclose(arquivo2);
+
     // verificação dos campos
     if (strcmp(campo1, "idPoPs") != 0 || strcmp(campo2, "idPoPs") != 0)
     {
@@ -98,39 +99,48 @@ void funcao_JOIN(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
         return;
     }
 
-    // comparacao
     int i = 0, j = 0;
     int flagFind = 0;
 
+    // comparacao entre os arquivos
     while (i < qtd1 && j < qtd2)
     {
+        // campos diferentes avança a posicao
         if (reg1[i].idPoPs < reg2[j].IDPoPs)
-        {
             i++;
-        }
+
         else if (reg1[i].idPoPs > reg2[j].IDPoPs)
-        {
             j++;
-        }
-        else
+
+        else // campos iguais
         {
             flagFind = 1;
             printf("%d ", reg1[i].idPoPs);
             if (reg1[i].nomePoPs != NULL && reg1[i].nomePoPs[0] != '\0')
+            {
                 printf("%s ", reg1[i].nomePoPs);
+            }
             else
+            {
                 printf("NULO ");
-
+            }
             if (reg1[i].nomePais != NULL && reg1[i].nomePais[0] != '\0')
+            {
                 printf("%s ", reg1[i].nomePais);
+            }
             else
+            {
                 printf("NULO ");
-
+            }
             if (reg1[i].siglaPais[0] != '$')
+            {
                 printf("%.2s", reg1[i].siglaPais);
+            }
             else
+            {
                 printf("NULO");
-
+            }
+            //verifica a segunda metade e imprime os campos 
             while (j < qtd2 && reg2[j].IDPoPs == reg1[i].idPoPs)
             {
                 printf(" %d", reg2[j].IDPoPs_Conectado);
@@ -152,12 +162,12 @@ void funcao_JOIN(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
         }
     }
 
-    if (!flagFind)
+    if (!flagFind) // se nao encontrado, impressao do aviso
     {
         printf("Registro inexistente.\n");
     }
 
-    // 6. Libera memória
+    // Libera memória
     free(reg1);
     free(reg2);
 }

@@ -5,7 +5,7 @@
 
 void funcao_GRAFO(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
 {
-    // Valida nomes dos campos se passados pela linha de comando
+    //cverifica se os campos sao validos
     if (campo1 != NULL && campo2 != NULL)
     {
         if (strcmp(campo1, "idPoPs") != 0 || strcmp(campo2, "idPoPs") != 0)
@@ -14,11 +14,12 @@ void funcao_GRAFO(char *nomeBin, char *campo1, char *nomeBin2, char *campo2)
             return;
         }
     }
-
+    //cria o grafo
     Grafo *g = grafo_Criar(nomeBin, nomeBin2);
     if (g == NULL)
         return;
 
+        //imprime e libera a memoria uitlziada
     grafo_Imprimir(g);
     grafo_Liberar(g);
 }

@@ -1,4 +1,3 @@
-```c
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -245,4 +244,3 @@ void funcao_FLUXO(char *nomeBin, char *campo1, char *nomeBin2, char *campo2, int
     free(fila);
     grafo_Liberar(g);
 }
-```
