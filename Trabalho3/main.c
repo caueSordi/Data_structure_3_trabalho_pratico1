@@ -88,7 +88,12 @@ int main()
     case 15:
         scanf("%s %d %s %d", nomeBin, &tipoarq, novoarq, &n);
         funcao_ORDERBY(nomeBin, tipoarq, novoarq, n);
+        break;
+    case 16:
+        char campo1[50], campo2[50], nomeBin2[50];
+        scanf("%s %s %s %s", nomeBin,campo1, nomeBin2, campo2);
+        funcao_JOIN(nomeBin, campo1, nomeBin2, campo2);
+        break;
     }
-
     return 0;
 }

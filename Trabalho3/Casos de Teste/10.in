@@ -1,3 +1,1 @@
-13 PoPs.bin indexaPoPs.bin 2
-109 "SANTOS" "BRAZIL" "BR"
-110 NULO NULO NULO
+16 pops_ord_sem_conexao.bin idPoPs conecta_ord_treated.bin idPoPs
