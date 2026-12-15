@@ -1,5 +1,7 @@
+#include <stdlib.h>
+#include <string.h>
+
 #include "grafo.h"
-#include "fornecidas.h"
 #include "registropops.h"
 #include "registroconexao.h"
 #include "arquivos.h"

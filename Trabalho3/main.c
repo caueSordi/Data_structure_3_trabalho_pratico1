@@ -102,6 +102,21 @@ int main()
         scanf("%s %s %s %s", nomeBin,campo1, nomeBin2, campo2);
         funcao_GRAFO(nomeBin, campo1, nomeBin2, campo2);
         break;
+
+    case 18: 
+        scanf("%s %s %s %s", nomeBin, campo1, nomeBin2, campo2);
+        funcao_CICLOS(nomeBin, campo1, nomeBin2, campo2);
+        break;
+
+    case 19: 
+        scanf("%s %s %s %s %d", nomeBin, campo1, nomeBin2, campo2, &n);
+        funcao_FLUXO(nomeBin, campo1, nomeBin2, campo2, n);
+        break;
+
+    case 20: 
+        scanf("%s %s %s %s %d", nomeBin, campo1, nomeBin2, campo2, &n);
+        funcao_CAMINHO(nomeBin, campo1, nomeBin2, campo2, n);
+        break;
     }
     return 0;
 }

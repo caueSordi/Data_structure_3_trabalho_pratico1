@@ -233,9 +233,9 @@ void funcao_FLUXO(char *nomeBin, char *campo1, char *nomeBin2, char *campo2, int
 
   
         if (fluxo == -1)
-            printf("Fluxo maximo entre %d e %d: -1\n", origem, destino);
+            printf("Fluxo máximo entre %d e %d: -1\n", origem, destino);
         else
-            printf("Fluxo maximo entre %d e %d: %lld Mbps\n", origem, destino, fluxo);
+            printf("Fluxo máximo entre %d e %d: %lld Mbps\n", origem, destino, fluxo);
     }
 
     // Libera todas as estruturas utilizadas
